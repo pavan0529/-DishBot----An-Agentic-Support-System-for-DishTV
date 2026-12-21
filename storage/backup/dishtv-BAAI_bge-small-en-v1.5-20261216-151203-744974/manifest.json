@@ -1,0 +1,13 @@
+{
+  "knowledge_base": "dishtv",
+  "embedding_provider": "huggingface",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "embedding_dimensions": 384,
+  "query_instruction": "Represent this question for searching relevant passages: ",
+  "chunk_size": 384,
+  "chunk_overlap": 64,
+  "documents": 42,
+  "chunks": 42,
+  "source_fingerprint": "3bcd3e2203cc2a836de1dbce4c98b51986679a91f0e89471c49901d70379aedd",
+  "created_at": "2026-12-11T14:23:54.841928Z"
+}

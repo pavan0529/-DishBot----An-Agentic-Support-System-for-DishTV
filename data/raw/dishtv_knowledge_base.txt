@@ -1,0 +1,204 @@
+dish_001 | general
+Question: What is DishTV?
+Answer: DishTV provides direct-to-home satellite television in India.
+Source: https://www.dishtv.in/ (official_web)
+
+dish_002 | general
+Question: How does DishTV work?
+Answer: A satellite antenna receives television signals which a set-top box processes for display on the television.
+Source: https://www.dishtv.in/ (official_web)
+
+dish_003 | general
+Question: Why choose DishTV?
+Answer: The website highlights customizable subscriptions, online recharge and round-the-clock support.
+Source: https://www.dishtv.in/ (official_web)
+
+dish_004 | general
+Question: Who can get DishTV?
+Answer: New viewers, relocating households and existing subscribers seeking an additional connection.
+Source: https://www.dishtv.in/ (official_web)
+
+dish_005 | account
+Question: What can I do in the mobile app?
+Answer: Recharge, change channel subscriptions, manage account and payments, find programs and use screen scanning for troubleshooting.
+Source: https://www.dishtv.in/ (official_web)
+
+dish_006 | account
+Question: Can I manage my pack online?
+Answer: Yes. Use Manage My Plan or the account portal.
+Source: https://www.dishtv.in/ (official_web)
+
+dish_007 | account
+Question: Where can I see TV programs?
+Answer: Use the Channel Guide under Services.
+Source: https://www.dishtv.in/ (official_web)
+
+dish_008 | recharge
+Question: How do I recharge online?
+Answer: Open Instant Recharge, identify your account, review the amount and complete payment.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_009 | recharge
+Question: Which payment methods are supported?
+Answer: UPI, cards, net banking and wallets are listed.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_010 | recharge
+Question: Can I recharge using the app?
+Answer: Yes. Choose a pack or amount in Instant Recharge and pay.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_011 | recharge
+Question: What should I do before recharge?
+Answer: Verify your account identifier and leave the receiver powered on.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_012 | recharge
+Question: How do I get three days of credit?
+Answer: Give a missed call to 1800-274-9050. Three days of viewing charges and a ₹10 service fee are deducted from the next recharge.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_013 | recharge
+Question: How do I check customized offers?
+Answer: Give a missed call to 87506-87506 to receive account-specific offers by SMS.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_014 | recharge
+Question: How do I activate a channel by missed call?
+Answer: Dial 1800-568-XXXX with the channel number replacing XXXX; pad three-digit numbers with a leading zero. Allow 15 minutes.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_015 | recharge
+Question: How do I get account information?
+Answer: Give a missed call to 1800-274-9000.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_016 | recharge
+Question: How do I update account information?
+Answer: The quick help page lists 1800-274-4744 for account updates.
+Source: https://www.dishtv.in/get-help/quick-help.html (official_web)
+
+dish_017 | support
+Question: What is the customer care number?
+Answer: 24-hour assistance: +91-95017-95017 or 1800-120-3474. The page notes local call charges.
+Source: https://www.dishtv.in/get-help/contact-us.html (official_web)
+
+dish_018 | support
+Question: Can I contact DishTV on WhatsApp?
+Answer: Use the WhatsApp chat link on the Contact Us page.
+Source: https://www.dishtv.in/get-help/contact-us.html (official_web)
+
+dish_019 | support
+Question: How do I relocate my connection?
+Answer: Call +91-95017-95017.
+Source: https://www.dishtv.in/get-help/contact-us.html (official_web)
+
+dish_020 | support
+Question: How do I find a dealer?
+Answer: Enter your PIN code in the dealer locator.
+Source: https://www.dishtv.in/get-help/contact-us.html (official_web)
+
+dish_021 | support
+Question: What is the corporate enquiry email?
+Answer: dishtvcorporate@dishtv.in
+Source: https://www.dishtv.in/get-help/contact-us.html (official_web)
+
+dish_022 | support
+Question: How can I enquire about bulk connections?
+Answer: Email Amardeep@dishd2h.com or Pankaj.sardana@dishd2h.com.
+Source: https://www.dishtv.in/get-help/contact-us.html (official_web)
+
+dish_023 | troubleshooting
+Question: What is error 102?
+Answer: Low balance. Recharge; if already paid, restart the receiver and leave it on channel 96 for 15 minutes. If unresolved, give a missed call to 18002702102 from the registered mobile.
+Source: https://www.dishtv.in/get-help/technical-troubleshooting.html (official_web)
+
+dish_024 | troubleshooting
+Question: What is error 301?
+Answer: Signal not found. Check the antenna connection; during heavy rain wait for conditions to improve.
+Source: https://www.dishtv.in/get-help/technical-troubleshooting.html (official_web)
+
+dish_025 | troubleshooting
+Question: What is error 302?
+Answer: Temporary signal loss. Restart the set-top box.
+Source: https://www.dishtv.in/get-help/technical-troubleshooting.html (official_web)
+
+dish_026 | troubleshooting
+Question: What is error 101?
+Answer: The requested channel is not subscribed.
+Source: https://www.dishtv.in/get-help/technical-troubleshooting.html (official_web)
+
+dish_027 | troubleshooting
+Question: What is error 201?
+Answer: Viewing card pairing error. Send DISHTV 201 to 57575 from the registered mobile.
+Source: https://www.dishtv.in/get-help/technical-troubleshooting.html (official_web)
+
+dish_028 | troubleshooting
+Question: What are errors 601 and 602?
+Answer: The receiver does not support the channel; an HD receiver upgrade may be required. The page lists WhatsApp 9953060680.
+Source: https://www.dishtv.in/get-help/technical-troubleshooting.html (official_web)
+
+dish_029 | troubleshooting
+Question: What is error 103?
+Answer: HD channel not subscribed. Use Modify My Pack and the HD filter to select the desired channel.
+Source: https://www.dishtv.in/get-help/technical-troubleshooting.html (official_web)
+
+dish_030 | troubleshooting
+Question: How do I refresh my account?
+Answer: Enter the registered mobile or viewing card number on the refresh page. Ensure the channel is subscribed and keep the receiver on channel 96 for 15 minutes.
+Source: https://www.dishtv.in/get-help/refresh-your-account.html (official_web)
+
+dish_031 | payment
+Question: What if channels do not appear after payment?
+Answer: Refresh the account and contact support if the problem persists.
+Source: https://www.dishtv.in/get-help/quick-help/do-it-yourself/payment-related.html (official_web)
+
+dish_032 | payment
+Question: How long can payment updates take?
+Answer: The payment help page says updates may take up to seven working days after bank confirmation.
+Source: https://www.dishtv.in/get-help/quick-help/do-it-yourself/payment-related.html (official_web)
+
+dish_033 | payment
+Question: Can I use recharge vouchers?
+Answer: The payment help page lists website and SMS voucher redemption.
+Source: https://www.dishtv.in/get-help/quick-help/do-it-yourself/payment-related.html (official_web)
+
+dish_034 | connection
+Question: What warranty is listed for new connections?
+Answer: The page lists five years for the receiver and one year for installation, LNB, remote and adapter, subject to offer and active-connection conditions; verify before purchase.
+Source: https://www.dishtv.in/new-dth-connection.html (official_web)
+
+dish_035 | support
+Question: How can I request a callback?
+Answer: Send Call ME to 57575 from your registered mobile number.
+Source: https://www.dishtv.in/consumer-corner.html (official_web)
+
+dish_036 | catalog
+Question: What pack categories are displayed?
+Answer: Trending Channels, Single Channels, DishTV Combos, VZY Add-ons, DishTV Add-ons, Broadcaster Bouquets and Premium Ad Free Services.
+Source: https://www.dishtv.in/ (user_screenshot)
+
+dish_037 | catalog
+Question: Which pack languages are shown?
+Answer: Hindi, Tamil, Marathi, Gujarati, Bangla, Odiya, Malayalam, Telugu and Kannada.
+Source: https://www.dishtv.in/ (user_screenshot)
+
+dish_038 | catalog
+Question: What is the VZY Kannada Comprehensive Pack?
+Answer: Screenshot lists 12 OTT apps at ₹169.49/month, including Prime Video, Sony LIV and ZEE5. Price and availability require live verification.
+Source: https://www.dishtv.in/ (user_screenshot)
+
+dish_039 | catalog
+Question: What is the VZY Kannada Starter Pack?
+Answer: Screenshot lists 5 OTT apps at ₹42.37/month. Price and availability require live verification.
+Source: https://www.dishtv.in/ (user_screenshot)
+
+dish_040 | catalog
+Question: What is the VZY Allaccess Maharaja Pack?
+Answer: Screenshot lists 21 OTT apps at ₹279.66/month, including Prime Video, Sony LIV and ZEE5. Price and availability require live verification.
+Source: https://www.dishtv.in/ (user_screenshot)
+
+dish_041 | catalog
+Question: What is the Always On promotion?
+Answer: Screenshot advertises 190+ channels always on. Eligibility and terms are not established by the screenshot.
+Source: https://www.dishtv.in/ (user_screenshot)

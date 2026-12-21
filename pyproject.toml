@@ -1,0 +1,48 @@
+[project]
+name = "dishbot"
+version = "0.1.0"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "arize-phoenix-otel>=0.17.3",
+    "fastapi>=0.167.0",
+    "llama-index-core>=0.14.26",
+    "llama-index-embeddings-huggingface",
+    "transformers",
+    "torch",
+    "llama-index-llms-anthropic",
+    "anthropic",
+    "openinference-instrumentation-llama-index>=4.7.14",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pymongo>=4.20.3",
+    "pypdf>=7.3.1",
+    "python-dotenv>=1.2.4",
+    "uvicorn>=0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mongomock>=4.3.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["live: calls the real Anthropic API (needs RUN_ANTHROPIC_TESTS=1, costs credits)", "local_model: uses cached/downloaded BGE model (opt in)"]
+
+[tool.uv]
+# nltk (used by LlamaIndex) refuses hard-linked files, so copy them instead.
+link-mode = "copy"
+
+[tool.uv.sources]
+torch = [ { index = "pytorch-cpu", marker = "sys_platform == 'win32' or sys_platform == 'linux'" } ]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

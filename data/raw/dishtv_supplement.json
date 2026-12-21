@@ -1,0 +1,12 @@
+[
+  {
+    "id": "dish_supp_001",
+    "category": "product",
+    "question": "What is the Dish Hybrid set-top box?",
+    "answer": "DishSMRT Hub is DishTV's hybrid set-top box. It is an internet-enabled Android TV box that combines regular TV channels with OTT apps and Google Play Store on one device.",
+    "source_url": "https://www.dishd2h.com/media/1692/dish-tv-india-launches-an-entire-new-range-of-smart-connected-devices.pdf",
+    "source_type": "official_press_release",
+    "extracted_on": "2026-12-11",
+    "requires_live_verification": true
+  }
+]

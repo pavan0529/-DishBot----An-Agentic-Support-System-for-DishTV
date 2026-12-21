@@ -1,0 +1,20 @@
+{
+  "products": [
+    {
+      "product_name": "Dish HD",
+      "description": "DishTV HD set-top box for HD channels, with OTT streaming. The official page lists: 190+ channels always on, HD digital picture quality, 5.1 surround sound, multilingual channels, easy remote access, 24x7 customer care and free installation. The page states its service warranty inconsistently, so confirm warranty terms with DishTV.",
+      "source_url": "https://www.dishtv.in/products/dishtv-hd-set-top-box.html"
+    },
+    {
+      "product_name": "Dish SMRT Hub",
+      "description": "DishSMRT Hub is an Android TV based, internet-connected set-top box that offers regular DishTV channels alongside apps. The official page lists: Google Play Store apps and games, Google Assistant voice search, built-in Chromecast, Miracast, a customisable home screen, smart home device control, 1GB RAM, 8GB internal storage, two USB ports, Wi-Fi, Bluetooth, Ethernet, a voice remote, HDMI and CVBS outputs and up to five user profiles. Recording needs your own USB drive (up to 500GB, NTFS or FAT32). At least 4Mbps internet is recommended.",
+      "source_url": "https://www.dishtv.in/products/dishsmrt-hub-antenna-2288.html"
+    },
+    {
+      "product_name": "Dish Hybrid",
+      "description": "Dish Hybrid is DishSMRT Hub, DishTV's hybrid set-top box. DishTV's October 2019 press release calls it a 'Hybrid HD Set Top Box': an internet-enabled Android TV box that combines regular TV channels with OTT apps and Google Play Store on one device. Confirm current availability with DishTV.",
+      "source_url": "https://www.dishd2h.com/media/1692/dish-tv-india-launches-an-entire-new-range-of-smart-connected-devices.pdf"
+    }
+  ],
+  "blocked": []
+}

@@ -1,0 +1,18 @@
+# Direct runtime dependencies for Claude + local BGE.
+# On Windows use uv sync (CPU torch index configured in pyproject.toml).
+# After resolving uv.lock, export exact pins: uv export --format requirements-txt --no-dev --no-hashes -o requirements.txt
+arize-phoenix-otel>=0.17.3
+fastapi>=0.167.0
+llama-index-core>=0.14.26
+llama-index-embeddings-huggingface
+transformers
+torch
+llama-index-llms-anthropic
+anthropic
+openinference-instrumentation-llama-index>=4.7.14
+pydantic>=2.14.4
+pydantic-settings>=2.16.4
+pymongo>=4.20.3
+pypdf>=7.3.1
+python-dotenv>=1.2.4
+uvicorn>=0.56.0
