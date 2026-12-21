@@ -417,7 +417,7 @@ The offline suite covers request validation, supervisor routing, recharge confir
 
 These are results reported from the development machine, not CI badges or guarantees for another environment. Re-run tests after changing dependencies or configuration. The five skipped tests require explicit opt-in for local model or real Anthropic integration testing.
 
-**Optional local model test (no paid API):**
+**Optional local model test:**
 
 ```powershell
 $env:RUN_LOCAL_MODEL_TESTS="1"
@@ -425,7 +425,7 @@ uv run python -m pytest tests/test_local_model.py -v
 Remove-Item Env:RUN_LOCAL_MODEL_TESTS
 ```
 
-**Optional Claude integration tests (paid API):**
+**Optional Claude integration tests :**
 
 ```powershell
 $env:RUN_ANTHROPIC_TESTS="1"
@@ -435,20 +435,4 @@ Remove-Item Env:RUN_ANTHROPIC_TESTS
 
 Run live tests only with approved data, appropriate API access and sufficient credits. Confirm cancellation, state restoration after restart and actual Phoenix routing traces during final acceptance testing.
 
-## Security and limitations
 
-- Keep `.env`, credentials, local model weights, generated indexes, database dumps and raw trace exports out of Git.
-- The API is intended for local use on `127.0.0.1`. It has no production authentication; request-supplied user IDs must not be treated as authenticated identities.
-- Use dummy customer identifiers and simulated transactions. The system cannot process real payments or connect to a live DishTV support representative.
-- Claude receives conversation context and retrieved passages during chat; organisational authorisation is required before enabling this.
-- Product knowledge is limited to the supplied records. Prices, package availability and current service terms must be verified with DishTV.
-- Share company documents and screenshots only with authorised reviewers. Missing restricted source data must be supplied separately before rebuilding its indexes.
-- The project is a training/demo implementation, not a production service or an official DishTV application.
-
-## Project scope
-
-Developed for a GenAI engineering assignment using LlamaIndex instead of LangGraph, a compact `main.py` entry point, uv dependency management, local open-source embeddings and three focused API endpoints.
-
-**Author:** Pavan Sai Teja
-
-**Context:** GenAI engineering training assignment at TechChefz Digital.
