@@ -1,4 +1,4 @@
-"""Seed MongoDB:  uv run python -m ingestion.seed_data
+"""Seed MongoDB:  uv run python -m app.ingestion.seed_data
 
 Safe to run repeatedly: records are upserted by a unique key and nothing is deleted.
 """
@@ -7,9 +7,9 @@ from datetime import datetime, timezone
 
 from pymongo import ASCENDING, MongoClient
 
-from config import BASE_DIR, get_settings
-from database import CHATS, PRODUCTS, RECHARGES
-from models import ProductDocument, RechargeTransaction
+from app.core.config import BASE_DIR, get_settings
+from app.database.connection import CHATS, PRODUCTS, RECHARGES
+from app.schemas.models import ProductDocument, RechargeTransaction
 
 PRODUCTS_FILE = BASE_DIR / "data" / "products.json"
 

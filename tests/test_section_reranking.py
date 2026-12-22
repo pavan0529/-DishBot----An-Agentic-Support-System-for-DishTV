@@ -1,7 +1,7 @@
 """Regression tests for metadata-aware reranking without a real model or network."""
 from types import SimpleNamespace
 
-from retrieval import Retriever
+from app.agents.retrieval import Retriever
 
 
 def _hit(name, score, section, text, kb="techchefz"):

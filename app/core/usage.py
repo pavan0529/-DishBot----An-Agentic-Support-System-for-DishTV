@@ -9,7 +9,7 @@ from llama_index.core.instrumentation.event_handlers import BaseEventHandler
 from llama_index.core.instrumentation.events.embedding import EmbeddingEndEvent
 from llama_index.core.instrumentation.events.llm import LLMChatEndEvent, LLMCompletionEndEvent
 
-from config import get_settings
+from app.core.config import get_settings
 
 logger = logging.getLogger("dishbot")
 current_worker: ContextVar[str] = ContextVar("current_worker", default="unassigned")

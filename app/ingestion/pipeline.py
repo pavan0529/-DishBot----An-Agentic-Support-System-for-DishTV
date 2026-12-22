@@ -1,4 +1,4 @@
-"""Ingestion command:  uv run python -m ingestion.pipeline [--rebuild]
+"""Ingestion command:  uv run python -m app.ingestion.pipeline [--rebuild]
 
 Uses local BGE embeddings only; no external LLM or embedding API is called.
 """
@@ -12,11 +12,11 @@ from llama_index.core.ingestion import IngestionPipeline
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.schema import Document, MetadataMode
 
-from config import KNOWLEDGE_BASES, Settings, get_settings
-from ingestion import loaders
-from ingestion.vector_store import (count_vectors, incompatibilities, index_dir,
+from app.core.config import KNOWLEDGE_BASES, Settings, get_settings
+from app.ingestion import loaders
+from app.ingestion.vector_store import (count_vectors, incompatibilities, index_dir,
                                     read_manifest, save_index)
-from models import IndexManifest
+from app.schemas.models import IndexManifest
 
 
 def build_splitter(settings: Settings, tokenizer) -> SentenceSplitter:
@@ -133,7 +133,7 @@ def main() -> int:
     except Exception as error:
         if args.debug:
             raise
-        from model_provider import friendly
+        from app.core.model_provider import friendly
 
         print(f"\nIngestion stopped: {friendly(error)}\nPreviously completed indexes are retained; failed builds do not replace an index. "
               "(Use --debug for the technical details.)")
@@ -141,7 +141,7 @@ def main() -> int:
 
 
 def run(args) -> int:
-    from model_provider import get_embedding_model, get_tokenizer
+    from app.core.model_provider import get_embedding_model, get_tokenizer
     settings = get_settings()
     embed_model, tokenizer = get_embedding_model(), get_tokenizer()
     print("Building local BGE embeddings (no API key or API charge).")
@@ -163,7 +163,7 @@ def run(args) -> int:
         print("Ingestion was cancelled or incomplete, so the retrieval check was not run.")
         return 1
     if not args.skip_check and not args.kb:
-        from ingestion.retrieval_check import run_check
+        from app.ingestion.retrieval_check import run_check
 
         return 0 if run_check() else 1
     return 0

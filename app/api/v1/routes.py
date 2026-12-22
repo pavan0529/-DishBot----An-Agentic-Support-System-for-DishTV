@@ -4,22 +4,23 @@ Demo only: there is no authentication, so keep it on 127.0.0.1 (see main.py).
 """
 import logging
 from contextlib import asynccontextmanager
+from uuid import NAMESPACE_URL, uuid5
 
 from fastapi import FastAPI, HTTPException, Request
 from pymongo.errors import PyMongoError
 
-from config import KNOWLEDGE_BASES, get_settings
-from database import Repository
-from ingestion.vector_store import (IndexIncompatibleError, IndexNotFoundError,
+from app.core.config import KNOWLEDGE_BASES, get_settings
+from app.database.connection import Repository
+from app.ingestion.vector_store import (IndexIncompatibleError, IndexNotFoundError,
                                     incompatibilities, read_manifest)
-from model_provider import (MESSAGES, MissingApiKeyError, StructuredOutputError, classify,
+from app.core.model_provider import (MESSAGES, MissingApiKeyError, StructuredOutputError, classify,
                             get_llm, redact)
-import usage
-from models import ChatRequest, ChatResponse, RetrieveRequest, RetrieveResponse
-from nodes.common import Deps, arun
-from retrieval import Retriever
-from tracing import setup_tracing
-from workflow import DishBotWorkflow
+import app.core.usage as usage
+from app.schemas.models import ChatRequest, ChatResponse, RetrieveRequest, RetrieveResponse
+from app.agents.nodes import Deps, arun
+from app.agents.retrieval import Retriever
+from app.core.tracing import setup_tracing
+from app.agents.workflow import DishBotWorkflow
 
 logger = logging.getLogger("dishbot")
 
@@ -48,6 +49,15 @@ def to_http_error(error: Exception) -> HTTPException:
             return HTTPException(503, "MongoDB is not reachable.")
     logger.error("Unhandled %s", type(error).__name__)
     return HTTPException(500, "The request could not be processed.")
+
+
+def conversation_id_for_user(user_id: str) -> str:
+    """One stable internal session per user, without changing stored state schemas.
+
+    A new namespace avoids automatically resuming an old manually named conversation
+    (especially a pending recharge); no old MongoDB documents need to be modified.
+    """
+    return f"auto-{uuid5(NAMESPACE_URL, 'dishbot:session:v1:' + user_id).hex}"
 
 
 def create_app(settings=None, repo=None, retriever=None, llm=None) -> FastAPI:
@@ -105,7 +115,7 @@ def create_app(settings=None, repo=None, retriever=None, llm=None) -> FastAPI:
             "estimated_anthropic_cost_usd_since_start": round(usage.TOTAL["cost_usd"], 6),
             "live_test_budget_usd": settings.live_test_budget_usd,
             "note": "Configuration only. Claude connectivity is not tested here; "
-                    "run: uv run python -m model_provider --check",
+                    "run: uv run python -m app.core.model_provider --check",
         }
 
     @application.post("/rag/retrieve", response_model=RetrieveResponse)
@@ -123,7 +133,7 @@ def create_app(settings=None, repo=None, retriever=None, llm=None) -> FastAPI:
             if not await arun(request.app.state.repo.ping):
                 raise HTTPException(503, "MongoDB is not reachable.")
             result = await workflow(request).chat(
-                user_id=body.user_id, conversation_id=body.conversation_id,
+                user_id=body.user_id, conversation_id=conversation_id_for_user(body.user_id),
                 message=body.message)
         except HTTPException:
             raise
@@ -133,5 +143,3 @@ def create_app(settings=None, repo=None, retriever=None, llm=None) -> FastAPI:
 
     return application
 
-
-app = create_app()

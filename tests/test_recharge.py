@@ -2,8 +2,8 @@
 workflow, so every test also proves the state survives in MongoDB between requests."""
 import pytest
 
-from database import RECHARGES
-from nodes.recharge import perform_recharge
+from app.database.connection import RECHARGES
+from app.agents.nodes import perform_recharge
 
 ASK = "You are about to recharge for ₹300 on Gold. Do you approve? (Yes/No)"
 

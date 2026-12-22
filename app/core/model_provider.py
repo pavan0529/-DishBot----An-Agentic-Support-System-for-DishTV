@@ -2,7 +2,7 @@
 decides which Anthropic errors are worth retrying.
 
 Check your key, model access and credits (makes tiny real calls):
-    uv run python -m model_provider --check
+    uv run python -m app.core.model_provider --check
 """
 import asyncio
 import re
@@ -12,7 +12,7 @@ from functools import lru_cache
 
 import anthropic
 
-from config import Settings, get_settings
+from app.core.config import Settings, get_settings
 
 
 class MissingApiKeyError(RuntimeError):

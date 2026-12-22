@@ -1,33 +1,20 @@
-# API keys and environment variables
+# secrets
 .env
 .env.*
 !.env.example
-
-# Virtual environment
+# environments and caches
 .venv/
-venv/
-
-# Python cache
 __pycache__/
 *.pyc
-
-# Test cache
 .pytest_cache/
-.coverage
-htmlcov/
-
-# Model cache
-.cache/
-.cache_huggingface/
-models_cache/
-
-# Logs
-*.log
-
-# IDE
-.vscode/
-.idea/
-
-# Operating system
-.DS_Store
-Thumbs.db
+.ruff_cache/
+# generated / local data
+storage/
+*.db
+*.dump
+*.bson
+phoenix_data/
+# local model weights
+*.safetensors
+*.bin
+*.gguf

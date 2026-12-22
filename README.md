@@ -140,44 +140,70 @@ Unchanged compatible indexes can be reused. Changing the embedding configuration
 
 ## Project structure
 
+The source code is grouped under the `app/` package. All supervisor, worker and
+shared helper implementations are consolidated in **`app/agents/nodes.py`**.
+The LlamaIndex workflow still has distinct event-driven steps for the six intents.
+The directory consolidation follows the mentor's revised structure guidance;
+the logical supervisor–worker architecture remains unchanged. The mentor also revised the public chat request to use just the message and user ID; the internal session identity and original state schemas are retained.
+
 ```text
-dishbot_claude/
-├── main.py                    # Application entry point
-├── app.py                     # FastAPI routes and error handling
-├── config.py                  # Environment-based configuration
-├── model_provider.py          # Claude and embedding model setup
-├── models.py                  # Pydantic schemas and conversation state
-├── workflow.py                # LlamaIndex events and orchestration
-├── database.py                # MongoDB repository
-├── retrieval.py               # Semantic search and reranking
-├── tracing.py                 # Phoenix/OpenInference instrumentation
-├── usage.py                   # Token usage and estimated costs
-├── nodes/
-│   ├── supervisor.py          # Intent classification
-│   ├── products.py            # Product lookups
-│   ├── rag.py                 # Knowledge-base answers
-│   ├── recharge.py            # Confirmation and mock recharge tool
-│   ├── history.py             # Recharge history
-│   ├── support.py             # Mock support escalation
-│   ├── general.py             # General chat
-│   ├── troubleshoot.py        # DishTV troubleshooting
-│   └── common.py              # Shared worker utilities
-├── ingestion/
-│   ├── loaders.py             # JSON/PDF parsing and validation
-│   ├── pipeline.py            # Cleaning, chunking and indexing
-│   ├── vector_store.py        # Index persistence and manifests
-│   ├── seed_data.py           # MongoDB sample data
-│   └── retrieval_check.py     # Retrieval smoke tests
-├── data/                      # Authorised knowledge and sample product data
+dishbot/
+├── main.py                    # Small entry point (uv run python main.py)
+├── app/
+│   ├── main.py                # FastAPI application instance
+│   ├── core/
+│   │   ├── config.py          # Environment and model settings
+│   │   ├── model_provider.py  # Claude and local BGE provider
+│   │   ├── tracing.py         # Phoenix instrumentation
+│   │   └── usage.py           # Token and cost tracking
+│   ├── api/
+│   │   └── v1/
+│   │       └── routes.py      # Exactly three application endpoints
+│   ├── schemas/
+│   │   └── models.py          # Pydantic request, response and state
+│   ├── database/
+│   │   └── connection.py      # MongoDB repository
+│   ├── agents/
+│   │   ├── nodes.py           # All supervisor and worker functions
+│   │   ├── workflow.py        # LlamaIndex event-driven steps
+│   │   └── retrieval.py       # Top-3 search and reranking
+│   └── ingestion/
+│       ├── loaders.py         # Load and validate JSON / PDF
+│       ├── pipeline.py        # Chunking, embedding and indexing
+│       ├── vector_store.py    # Persistent indexes and manifests
+│       ├── seed_data.py       # MongoDB demo data
+│       └── retrieval_check.py # Retrieval evaluation
+├── data/                      # Authorised knowledge and product data
 ├── tests/                     # Automated and opt-in integration tests
 ├── storage/                   # Generated indexes (local; ignored by Git)
-├── .env.example               # Configuration template
+├── .env.example
 ├── .gitignore
+├── .python-version
 ├── pyproject.toml
 ├── uv.lock
 ├── requirements.txt
 └── README.md
 ```
+
+Standard Python package `__init__.py` files are omitted from the diagram.
+There is no separate `nodes/` directory and no duplicated implementation.
+
+### Consolidated nodes
+
+| Function in `app/agents/nodes.py` | Role |
+|---|---|
+| `classify_intent()` | Supervisor classification and routing |
+| `handle_products()` | MongoDB product lookup |
+| `handle_rag()` | Query rewriting, retrieval and grounded generation |
+| `handle_recharge()` | Slot filling, explicit approval, mock tool invocation |
+| `handle_history()` | Most recent five transactions |
+| `handle_support()` | Mock ticket and support escalation |
+| `handle_general()` | General conversation |
+| `handle_troubleshoot()` | Internal DishTV troubleshooting sub-route |
+
+The event classes and `@step` methods, including StartEvent and StopEvent, are
+in `app/agents/workflow.py`. The six assignment intents have not changed.
+
 
 ## Getting started
 
@@ -189,7 +215,7 @@ dishbot_claude/
 - Organisation approval for processing retrieved knowledge and conversation context through Anthropic
 - Authorised copies of the required knowledge-base files under `data/`
 
-The commands below use Windows PowerShell. Run them from the project root.
+The commands below use Windows PowerShell. Run them from the project root (the folder containing the root `main.py`).
 
 ### 1. Install the dependencies
 
@@ -197,7 +223,7 @@ The commands below use Windows PowerShell. Run them from the project root.
 uv sync
 ```
 
-If using the original migration archive or if its lock is out of date, regenerate the lock and exported requirements:
+If moving from a working DishBot checkout, keep its current resolved `uv.lock`, `.env`, and local `storage/` directory. This refactor does not change dependency declarations, the MongoDB schema, embedding settings or index locations. The bundled lock originates from the original archive and may need regeneration. For a fresh checkout with an outdated lock, regenerate the lock and exported requirements:
 
 ```powershell
 uv lock
@@ -236,15 +262,15 @@ See `.env.example` for all supported settings. Model availability depends on the
 ### 3. Build and verify the knowledge bases
 
 ```powershell
-uv run python -m model_provider --local
-uv run python -m ingestion.pipeline
-uv run python -m ingestion.retrieval_check
+uv run python -m app.core.model_provider --local
+uv run python -m app.ingestion.pipeline
+uv run python -m app.ingestion.retrieval_check
 ```
 
 To force a rebuild when changing embedding settings:
 
 ```powershell
-uv run python -m ingestion.pipeline --rebuild
+uv run python -m app.ingestion.pipeline --rebuild
 ```
 
 ### 4. Seed MongoDB
@@ -252,7 +278,7 @@ uv run python -m ingestion.pipeline --rebuild
 Start MongoDB before running:
 
 ```powershell
-uv run python -m ingestion.seed_data
+uv run python -m app.ingestion.seed_data
 ```
 
 Seeding upserts the three supplied product records and six dummy recharge transactions. Existing records are not deleted.
@@ -262,7 +288,7 @@ Seeding upserts the three supplied product records and six dummy recharge transa
 After obtaining approval and API access:
 
 ```powershell
-uv run python -m model_provider --check
+uv run python -m app.core.model_provider --check
 ```
 
 This performs a small paid Claude generation check and local embedding validation. Embedding generation has no API charge.
@@ -306,8 +332,7 @@ Example request:
 ```json
 {
   "message": "Tell me about Dish SMRT Hub.",
-  "user_id": "user_001",
-  "conversation_id": "product-demo-001"
+  "user_id": "user_001"
 }
 ```
 
@@ -321,7 +346,9 @@ Illustrative response shape:
 }
 ```
 
-The actual answer and source depend on the selected worker and retrieved records. Sources may contain URLs, document/page references, or be `null` when no external reference is applicable. Use the same `user_id` and `conversation_id` for related follow-up messages.
+The actual answer and source depend on the selected worker and retrieved records. Sources may contain URLs, document/page references, or be `null` when no external reference is applicable. Use the same `user_id` for related follow-up messages. The mentor's revised API contract requires only `message` and `user_id`; the server deterministically derives a private internal `conversation_id` from the user ID. This preserves checkpointing, repeat-issue tracking and human approval without requiring the client to manage a conversation ID. Extra request fields (including the old client-supplied `conversation_id`) are rejected with HTTP 422.
+
+Each user has one ongoing session through this API. Older manually named conversation documents remain in MongoDB unchanged and are not implicitly resumed; this avoids accidentally approving a pending recharge from a different old conversation. The existing recharge history is still retrieved by user ID. Reuse the same user ID to continue a new session across application restarts.
 
 ### POST /rag/retrieve
 
@@ -353,7 +380,7 @@ Open Swagger UI, expand `POST /chat`, select **Try it out**, enter the request J
 | Support escalation | I want to talk to a human. | Simulated support ticket |
 | Technical issue | What is DishTV error 301? | FAQ/technical error retrieval |
 
-For the seeded history scenario use `user_001`. Use new conversation IDs for independent scenarios.
+For the seeded history scenario use `user_001`. Use distinct demo user IDs for independent conversations. Keep the same user ID throughout a recharge or a related follow-up.
 
 ### Example recharge conversation
 
@@ -368,7 +395,7 @@ Illustrative multi-turn interaction; exact bot wording may vary.
 | User | Yes |
 | DishBot | Mock recharge successful; a simulated transaction ID is returned. |
 
-Test cancellation in a separate conversation by replying `No` instead. Verify no new transaction is created by the cancelled request. The package is illustrative; no actual payment is processed.
+Test cancellation by starting another mock recharge and replying `No` instead. Verify no new transaction is created by the cancelled request. The package is illustrative; no actual payment is processed.
 
 ## Database design
 
@@ -380,7 +407,7 @@ The default MongoDB database is `dishbot`.
 | `recharge_history_collection` | User ID, transaction ID, amount, package, date, status and demo flags |
 | `chats_collection` | Conversation turn documents (`kind="turn"`) and workflow state checkpoints (`kind="state"`) |
 
-Conversation state is keyed by user and conversation IDs and includes bounded history, current intent, last product, pending recharge details, confirmation status and issue counters. The workflow checkpoints state after every turn so it can be restored on subsequent requests.
+Conversation state is keyed by the user ID and the server-generated internal conversation ID and includes bounded history, current intent, last product, pending recharge details, confirmation status and issue counters. The workflow checkpoints state after every turn so it can be restored on subsequent requests.
 
 MongoDB stores structured records and conversation history. Document embeddings and vector indexes are persisted separately in LlamaIndex local storage.
 
@@ -415,7 +442,7 @@ The offline suite covers request validation, supervisor routing, recharge confir
 | Swagger chat demonstration | All six intent routes tested successfully |
 | Live support escalation | HTTP 200, simulated ticket returned |
 
-These are results reported from the development machine, not CI badges or guarantees for another environment. Re-run tests after changing dependencies or configuration. The five skipped tests require explicit opt-in for local model or real Anthropic integration testing.
+These are **pre-refactor baseline results** reported from the development machine, not new test results for this package layout. The package refactor was checked for syntax, imports, root configuration paths and preservation of node logic; the revised two-field request and generated session routing were additionally checked in an isolated API smoke test with stubbed backend dependencies; the full pytest suite and live services must be re-run on the development machine with Python 3.11 and the installed dependencies. The five skipped tests require explicit opt-in for local model or real Anthropic integration testing.
 
 **Optional local model test:**
 

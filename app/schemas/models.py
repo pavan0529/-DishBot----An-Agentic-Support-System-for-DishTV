@@ -86,13 +86,12 @@ class RetrieveResponse(BaseModel):
 
 
 class ChatRequest(BaseModel):
-    """Input contract from the assignment."""
+    """Public chat request: the server manages conversation identity internally."""
 
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
 
     message: str = Field(min_length=1, max_length=1000)
     user_id: str = Field(min_length=1, max_length=100)
-    conversation_id: str = Field(min_length=1, max_length=100)
 
 
 class ChatResponse(BaseModel):

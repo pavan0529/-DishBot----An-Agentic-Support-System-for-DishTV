@@ -1,0 +1,1 @@
+"""DishBot application package."""

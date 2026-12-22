@@ -6,8 +6,8 @@ from pathlib import Path
 from llama_index.core import StorageContext, VectorStoreIndex, load_index_from_storage
 from llama_index.core.schema import BaseNode
 
-from config import Settings
-from models import IndexManifest
+from app.core.config import Settings
+from app.schemas.models import IndexManifest
 
 MANIFEST = "manifest.json"
 COMPATIBILITY_FIELDS = (
@@ -96,11 +96,11 @@ def load_index(settings: Settings, kb: str, embed_model) -> VectorStoreIndex:
     manifest = read_manifest(settings, kb)
     if manifest is None:
         raise IndexNotFoundError(
-            f"No '{kb}' index. Run: uv run python -m ingestion.pipeline")
+            f"No '{kb}' index. Run: uv run python -m app.ingestion.pipeline")
     problems = incompatibilities(manifest, settings)
     if problems:
         raise IndexIncompatibleError(
             f"The '{kb}' index was built differently ({'; '.join(problems)}). "
-            "Run: uv run python -m ingestion.pipeline --rebuild")
+            "Run: uv run python -m app.ingestion.pipeline --rebuild")
     context = StorageContext.from_defaults(persist_dir=str(index_dir(settings, kb)))
     return load_index_from_storage(context, embed_model=embed_model)

@@ -9,7 +9,7 @@ import logging
 import socket
 from urllib.parse import urlparse
 
-from config import Settings
+from app.core.config import Settings
 
 logger = logging.getLogger("dishbot")
 

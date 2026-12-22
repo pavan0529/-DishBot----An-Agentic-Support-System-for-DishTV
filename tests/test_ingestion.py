@@ -6,10 +6,10 @@ from llama_index.core.schema import MetadataMode
 
 from conftest import WordHashEmbedding
 from conftest import WordTokenizer as RegexTokenizer
-from ingestion import loaders
-from ingestion.pipeline import build_splitter, check_token_limit, ingest
-from ingestion.seed_data import seed
-from ingestion.vector_store import IndexIncompatibleError, IndexNotFoundError, load_index
+from app.ingestion import loaders
+from app.ingestion.pipeline import build_splitter, check_token_limit, ingest
+from app.ingestion.seed_data import seed
+from app.ingestion.vector_store import IndexIncompatibleError, IndexNotFoundError, load_index
 
 
 def test_dishtv_records_are_valid_and_keep_metadata():
@@ -90,7 +90,7 @@ def test_seeding_is_idempotent():
 
 
 def test_old_cloud_index_is_backed_up_then_replaced(indexed, settings, embed_model):
-    from ingestion.vector_store import read_manifest
+    from app.ingestion.vector_store import read_manifest
 
     manifest = read_manifest(settings, "dishtv")
     old = manifest.model_copy(update={"embedding_model": "text-embedding-3-small",

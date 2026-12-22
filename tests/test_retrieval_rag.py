@@ -1,6 +1,6 @@
 """Retrieval and grounded-answer tests ported from the old Phase 1 test_workflow.py
 (which used the removed FakeLLM / RAGWorkflow) and adapted to the current code."""
-from nodes.rag import NOT_FOUND, VERIFY_NOTE, answer_from_chunks
+from app.agents.nodes import NOT_FOUND, VERIFY_NOTE, answer_from_chunks
 
 
 def test_retrieval_returns_top3_and_best_chunk_first(retriever):

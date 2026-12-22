@@ -13,14 +13,14 @@ from llama_index.core.base.embeddings.base import BaseEmbedding
 from llama_index.core.llms import CompletionResponse, CustomLLM, LLMMetadata
 from llama_index.core.llms.callbacks import llm_completion_callback
 
-from config import KNOWLEDGE_BASES, Settings
-from database import Repository
-from ingestion import loaders
-from ingestion.pipeline import ingest
-from ingestion.seed_data import seed
-from nodes.common import Deps
-from retrieval import Retriever
-from workflow import DishBotWorkflow
+from app.core.config import KNOWLEDGE_BASES, Settings
+from app.database.connection import Repository
+from app.ingestion import loaders
+from app.ingestion.pipeline import ingest
+from app.ingestion.seed_data import seed
+from app.agents.nodes import Deps
+from app.agents.retrieval import Retriever
+from app.agents.workflow import DishBotWorkflow
 
 DIMS = 384
 
@@ -146,7 +146,7 @@ def offline_only(monkeypatch, request):
     import os
     import socket
 
-    import database
+    import app.database.connection as database
 
     if request.node.get_closest_marker("live") and os.getenv("RUN_ANTHROPIC_TESTS") == "1":
         return

@@ -9,8 +9,8 @@ from datetime import datetime, timezone
 
 from pymongo import MongoClient
 
-from config import Settings
-from models import ConversationState
+from app.core.config import Settings
+from app.schemas.models import ConversationState
 
 PRODUCTS = "products_collection"
 RECHARGES = "recharge_history_collection"

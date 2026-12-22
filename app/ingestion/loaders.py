@@ -9,8 +9,8 @@ from pathlib import Path
 from llama_index.core import Document
 from pypdf import PdfReader
 
-from config import BASE_DIR
-from models import FaqRecord
+from app.core.config import BASE_DIR
+from app.schemas.models import FaqRecord
 
 RAW_DIR = BASE_DIR / "data" / "raw"
 DISHTV_JSON = RAW_DIR / "dishtv_knowledge_base.json"

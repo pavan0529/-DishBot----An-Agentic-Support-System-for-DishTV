@@ -3,9 +3,9 @@ import sys
 
 import pytest
 
-import model_provider
-from config import Settings
-from model_provider import MissingApiKeyError, build_embedding_model, build_llm, redact
+import app.core.model_provider as model_provider
+from app.core.config import Settings
+from app.core.model_provider import MissingApiKeyError, build_embedding_model, build_llm, redact
 
 SECRET = "sk-ant-api03-SECRETSECRET1234567890"
 
@@ -48,7 +48,7 @@ def test_redact_removes_keys_from_error_text():
 def test_no_secret_or_local_generative_llm_in_the_source_tree():
     from pathlib import Path
 
-    root = Path(model_provider.__file__).parent
+    root = Path(model_provider.__file__).resolve().parents[2]
     for path in root.rglob("*"):
         if path.suffix in {".py", ".md", ".toml", ".txt", ".example"} and ".venv" not in path.parts \
                 and path.name != "uv.lock" and "tests" not in path.parts:
@@ -61,7 +61,7 @@ def test_no_secret_or_local_generative_llm_in_the_source_tree():
 
 
 def test_importing_the_app_does_not_initialize_embedding_weights():
-    code = ("import sys, app, model_provider; print('llama_index.embeddings.huggingface' in sys.modules "
+    code = ("import sys, app.main; from app.core import model_provider; print('llama_index.embeddings.huggingface' in sys.modules "
             "or model_provider.get_embedding_model.cache_info().currsize != 0)")
     out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert out.stdout.strip().endswith("False"), out.stderr[-300:]
@@ -69,7 +69,7 @@ def test_importing_the_app_does_not_initialize_embedding_weights():
 
 def test_offline_guard_blocks_real_network_and_real_mongo():
     import socket
-    import database
+    import app.database.connection as database
     with pytest.raises(AssertionError, match="api.anthropic.com"):
         socket.socket().connect(("api.anthropic.com", 443))
     with pytest.raises(AssertionError, match="real MongoDB"):
@@ -81,7 +81,7 @@ def test_offline_guard_blocks_real_network_and_real_mongo():
 async def test_anthropic_structured_output_uses_tool_schema_and_output_cap(monkeypatch):
     from types import SimpleNamespace
     from llama_index.core.prompts import PromptTemplate
-    from models import RechargeExtraction
+    from app.schemas.models import RechargeExtraction
     llm = build_llm(Settings(_env_file=None, anthropic_api_key=SECRET))
     seen = {}
     async def fake_chat(self, messages, **kwargs):

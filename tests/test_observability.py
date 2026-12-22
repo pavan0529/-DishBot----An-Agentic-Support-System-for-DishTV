@@ -5,9 +5,9 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from config import Settings
-from tracing import instrument, setup_tracing
-from workflow import DishBotWorkflow
+from app.core.config import Settings
+from app.core.tracing import instrument, setup_tracing
+from app.agents.workflow import DishBotWorkflow
 
 
 @pytest.fixture
@@ -52,9 +52,9 @@ def test_tracing_setup_uses_the_configured_endpoint_and_never_crashes(monkeypatc
         seen.update(kwargs)
         return TracerProvider()
 
-    monkeypatch.setattr("tracing.collector_reachable", lambda endpoint: True)
+    monkeypatch.setattr("app.core.tracing.collector_reachable", lambda endpoint: True)
     monkeypatch.setattr(phoenix.otel, "register", fake_register)
-    monkeypatch.setattr("tracing.instrument", lambda provider: None)
+    monkeypatch.setattr("app.core.tracing.instrument", lambda provider: None)
     on = Settings(_env_file=None, phoenix_enabled=True)
     assert setup_tracing(on) is True
     assert seen["endpoint"] == "http://localhost:6006/v1/traces" and seen["project_name"] == "dishbot"
@@ -67,5 +67,5 @@ def test_tracing_setup_uses_the_configured_endpoint_and_never_crashes(monkeypatc
 
 
 def test_unreachable_collector_disables_export(monkeypatch):
-    monkeypatch.setattr("tracing.collector_reachable", lambda endpoint: False)
+    monkeypatch.setattr("app.core.tracing.collector_reachable", lambda endpoint: False)
     assert setup_tracing(Settings(_env_file=None, phoenix_enabled=True)) is False

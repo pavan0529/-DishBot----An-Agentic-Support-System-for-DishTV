@@ -2,10 +2,10 @@
 import re
 from threading import Lock
 
-from config import Settings
-from ingestion.vector_store import load_index
-from model_provider import get_embedding_model
-from models import RetrievedChunk
+from app.core.config import Settings
+from app.ingestion.vector_store import load_index
+from app.core.model_provider import get_embedding_model
+from app.schemas.models import RetrievedChunk
 
 
 def error_codes(query: str) -> list[str]:

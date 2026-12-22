@@ -7,10 +7,10 @@ pytestmark = [pytest.mark.local_model, pytest.mark.skipif(
 
 
 def test_real_local_embedding_dimensions():
-    from model_provider import check_local
+    from app.core.model_provider import check_local
     assert check_local() == 0
 
 
 def test_real_retrieval_check_top3():
-    from ingestion.retrieval_check import run_check
+    from app.ingestion.retrieval_check import run_check
     assert run_check()

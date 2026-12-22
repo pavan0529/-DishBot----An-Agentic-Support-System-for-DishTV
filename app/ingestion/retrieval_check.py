@@ -1,10 +1,10 @@
 """Top-3 retrieval test with the real embedding model:
-    uv run python -m ingestion.retrieval_check
+    uv run python -m app.ingestion.retrieval_check
 """
 import sys
 
-from config import KNOWLEDGE_BASES, get_settings
-from retrieval import Retriever
+from app.core.config import KNOWLEDGE_BASES, get_settings
+from app.agents.retrieval import Retriever
 
 # (question, knowledge base expected on top, text that should be in the top 3)
 CASES = [
@@ -34,8 +34,8 @@ def run_check(retriever: Retriever | None = None) -> bool:
 
 
 def main() -> int:
-    from ingestion.vector_store import IndexIncompatibleError, IndexNotFoundError
-    from model_provider import friendly
+    from app.ingestion.vector_store import IndexIncompatibleError, IndexNotFoundError
+    from app.core.model_provider import friendly
 
     try:
         return 0 if run_check() else 1

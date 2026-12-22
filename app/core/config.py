@@ -9,7 +9,7 @@ from pathlib import Path
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parents[2]
 KNOWLEDGE_BASES = ("dishtv", "techchefz")
 
 
@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     anthropic_api_key: SecretStr = SecretStr("")
     llm_provider: str = "anthropic"
-    llm_model: str = "claude-haiku-5-5"  # cheapest suitable model (see README for prices)
+    llm_model: str = "claude-haiku-5-5"   # configurable Claude model
     max_output_tokens: int = 300
     llm_timeout: float = 60.0
     llm_max_retries: int = 2  # our own bounded retries (temporary errors only)

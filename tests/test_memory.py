@@ -1,5 +1,5 @@
-from config import Settings
-from database import CHATS
+from app.core.config import Settings
+from app.database.connection import CHATS
 
 
 async def test_state_is_stored_in_mongodb_and_survives_restart(bot, repo):

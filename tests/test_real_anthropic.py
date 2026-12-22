@@ -11,16 +11,16 @@ pytestmark = [pytest.mark.live,
 
 
 def test_key_has_generation_and_local_embedding_access():
-    import model_provider
+    import app.core.model_provider as model_provider
     assert model_provider.check() == 0
 
 
 async def test_real_supervisor_routes_six_intents():
-    from config import get_settings
-    from models import ConversationState
-    from model_provider import get_llm
-    from nodes.common import Deps
-    from nodes.supervisor import classify
+    from app.core.config import get_settings
+    from app.schemas.models import ConversationState
+    from app.core.model_provider import get_llm
+    from app.agents.nodes import Deps
+    from app.agents.nodes import classify_intent
     cases = {"What features does Dish SMRT Hub have?": "product_inquiry",
              "What services does TechChefz offer?": "company_info",
              "Recharge my account for ₹500": "recharge_request",
@@ -29,16 +29,16 @@ async def test_real_supervisor_routes_six_intents():
     deps = Deps(settings=get_settings(), llm=get_llm(), repo=None, retriever=None)
     for message, expected in cases.items():
         state = ConversationState(user_id="u", conversation_id="c", latest_message=message)
-        result, _ = await classify(state, deps)
+        result, _ = await classify_intent(state, deps)
         assert result.intent == expected, message
 
 
 async def test_real_claude_structured_recharge_extraction():
-    from model_provider import get_llm, ask_structured
-    from models import RechargeExtraction
-    from nodes.recharge import EXTRACT
+    from app.core.model_provider import get_llm, ask_structured
+    from app.schemas.models import RechargeExtraction
+    from app.agents.nodes import RECHARGE_EXTRACT
     llm = get_llm()
     assert llm.metadata.is_function_calling_model
-    result = await ask_structured(llm, RechargeExtraction, EXTRACT,
+    result = await ask_structured(llm, RechargeExtraction, RECHARGE_EXTRACT,
                                   message="Recharge 500 rupees on Gold", amount=None, package=None)
     assert result.amount == 500 and result.package_name and "gold" in result.package_name.lower()

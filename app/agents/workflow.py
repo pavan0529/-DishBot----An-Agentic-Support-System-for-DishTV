@@ -10,16 +10,16 @@ import asyncio
 
 from llama_index.core.workflow import Context, Event, StartEvent, StopEvent, Workflow, step
 
-from models import ConversationState, Reply, Turn
-from nodes import general, history, products, rag, recharge, support, supervisor, troubleshoot
-from nodes.common import Deps, arun
-from usage import current_worker, install, start_request
+from app.schemas.models import ConversationState, Reply, Turn
+from app.agents import nodes
+from app.agents.nodes import Deps, arun
+from app.core.usage import current_worker, install, start_request
 
 MAX_LOCKS = 2000
 
 
 def _request_usage() -> dict:
-    from usage import _request
+    from app.core.usage import _request
     usage = _request.get() or {"calls": [], "cost_usd": 0.0}
     return {"llm_calls": sum(c["kind"] == "llm" for c in usage["calls"]),
             "input_tokens": sum(c.get("input", 0) for c in usage["calls"]),
@@ -105,7 +105,7 @@ class DishBotWorkflow(Workflow):
           | GeneralEvent | TroubleshootEvent):
         current_worker.set("supervisor")
         state: ConversationState = await ctx.store.get("state")
-        result, route = await supervisor.classify(state, self.deps)
+        result, route = await nodes.classify_intent(state, self.deps)
         state.current_intent = result.intent
         state.sentiment = result.sentiment
         if route != "recharge_request" and state.pending_recharge_details:
@@ -140,39 +140,39 @@ class DishBotWorkflow(Workflow):
     @step
     async def product_node(self, ctx: Context, ev: ProductEvent) -> ReplyEvent:
         current_worker.set("products")
-        return ReplyEvent(reply=await products.handle(await ctx.store.get("state"), self.deps))
+        return ReplyEvent(reply=await nodes.handle_products(await ctx.store.get("state"), self.deps))
 
     @step
     async def company_node(self, ctx: Context, ev: CompanyEvent) -> ReplyEvent:
         current_worker.set("rag")
-        return ReplyEvent(reply=await rag.handle(
+        return ReplyEvent(reply=await nodes.handle_rag(
             await ctx.store.get("state"), self.deps, ev.knowledge_bases, ev.intent))
 
     @step
     async def recharge_node(self, ctx: Context, ev: RechargeEvent) -> ReplyEvent:
         current_worker.set("recharge")
-        return ReplyEvent(reply=await recharge.handle(await ctx.store.get("state"), self.deps))
+        return ReplyEvent(reply=await nodes.handle_recharge(await ctx.store.get("state"), self.deps))
 
     @step
     async def history_node(self, ctx: Context, ev: HistoryEvent) -> ReplyEvent:
         current_worker.set("history")
-        return ReplyEvent(reply=await history.handle(await ctx.store.get("state"), self.deps))
+        return ReplyEvent(reply=await nodes.handle_history(await ctx.store.get("state"), self.deps))
 
     @step
     async def support_node(self, ctx: Context, ev: SupportEvent) -> ReplyEvent:
         current_worker.set("support")
-        return ReplyEvent(reply=await support.handle(
+        return ReplyEvent(reply=await nodes.handle_support(
             await ctx.store.get("state"), self.deps, ev.reason))
 
     @step
     async def general_node(self, ctx: Context, ev: GeneralEvent) -> ReplyEvent:
         current_worker.set("general")
-        return ReplyEvent(reply=await general.handle(await ctx.store.get("state"), self.deps))
+        return ReplyEvent(reply=await nodes.handle_general(await ctx.store.get("state"), self.deps))
 
     @step
     async def troubleshoot_node(self, ctx: Context, ev: TroubleshootEvent) -> ReplyEvent:
         current_worker.set("troubleshoot")
-        return ReplyEvent(reply=await troubleshoot.handle(
+        return ReplyEvent(reply=await nodes.handle_troubleshoot(
             await ctx.store.get("state"), self.deps, ev.issue_label))
 
     @step

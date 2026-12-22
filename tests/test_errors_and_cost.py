@@ -3,9 +3,9 @@ import httpx
 import anthropic
 import pytest
 
-import model_provider
-import usage
-from model_provider import classify, friendly, retry_async, retry_sync
+import app.core.model_provider as model_provider
+import app.core.usage as usage
+from app.core.model_provider import classify, friendly, retry_async, retry_sync
 
 SECRET = "sk-SECRETSECRET1234567890"
 
@@ -80,7 +80,7 @@ async def test_async_retry_recovers_from_a_temporary_error(monkeypatch):
 
 
 def test_local_embedding_does_not_need_anthropic_key(monkeypatch):
-    from config import Settings
+    from app.core.config import Settings
     import llama_index.embeddings.huggingface as hf
     seen = []
     def fake(**kwargs):
@@ -93,7 +93,7 @@ def test_local_embedding_does_not_need_anthropic_key(monkeypatch):
 
 
 def test_wrong_provider_in_env_gives_a_helpful_message():
-    from config import Settings
+    from app.core.config import Settings
     with pytest.raises(ValueError, match="terminal variables"):
         model_provider.build_llm(Settings(_env_file=None, anthropic_api_key=SECRET,
                                           llm_provider="huggingface"))
@@ -102,7 +102,7 @@ def test_wrong_provider_in_env_gives_a_helpful_message():
 # ---------- ingestion ----------
 def test_ingestion_cli_runs_locally_without_key_or_confirmation(monkeypatch, settings, capsys):
     import types
-    from ingestion import pipeline
+    from app.ingestion import pipeline
     from conftest import WordHashEmbedding, WordTokenizer
     bare = settings.model_copy(update={"anthropic_api_key": ""})
     monkeypatch.setattr(pipeline, "get_settings", lambda: bare)
@@ -113,14 +113,14 @@ def test_ingestion_cli_runs_locally_without_key_or_confirmation(monkeypatch, set
     monkeypatch.setattr(model_provider, "get_llm", unexpected)
     monkeypatch.setattr("builtins.input", unexpected)
     called = []
-    monkeypatch.setattr("ingestion.retrieval_check.run_check", lambda: called.append(1) or True)
+    monkeypatch.setattr("app.ingestion.retrieval_check.run_check", lambda: called.append(1) or True)
     args = types.SimpleNamespace(kb=None, rebuild=True, yes=False, skip_check=False)
     assert pipeline.run(args) == 0 and called == [1]
     assert "Embedding API cost: $0.00" in capsys.readouterr().out
 
 
 def test_main_prints_a_short_message_instead_of_a_traceback(monkeypatch, capsys):
-    from ingestion import pipeline
+    from app.ingestion import pipeline
 
     def fail(args):
         raise CASES["no_credits"]
@@ -133,9 +133,9 @@ def test_main_prints_a_short_message_instead_of_a_traceback(monkeypatch, capsys)
 
 
 def test_retrieval_check_reports_incompatible_index_without_traceback(settings, capsys, monkeypatch):
-    from ingestion import retrieval_check
+    from app.ingestion import retrieval_check
     monkeypatch.setattr(retrieval_check, "run_check", lambda: (_ for _ in ()).throw(
-        __import__("ingestion.vector_store", fromlist=["x"]).IndexIncompatibleError("built differently")))
+        __import__("app.ingestion.vector_store", fromlist=["x"]).IndexIncompatibleError("built differently")))
     assert retrieval_check.main() == 1
     assert "skipped" in capsys.readouterr().out
 
@@ -166,7 +166,7 @@ async def test_chat_records_usage_per_worker_and_in_the_turn_document(bot, repo,
         handler.handle(LLMChatEndEvent(messages=[], response=response))
         return result
 
-    monkeypatch.setattr("workflow.start_request", start)
+    monkeypatch.setattr("app.agents.workflow.start_request", start)
     await bot("Hello there")
     turn = repo.db["chats_collection"].find_one({"kind": "turn"})
     assert turn["usage"]["input_tokens"] == 800 and turn["usage"]["output_tokens"] == 100
