@@ -1,182 +1,94 @@
 # DishBot — An Agentic Support System for DishTV
 
-**An intent-driven conversational support backend built with LlamaIndex, Retrieval-Augmented Generation (RAG), Anthropic Claude, and FastAPI.**
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![LlamaIndex](https://img.shields.io/badge/LlamaIndex-Workflows-475569)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-134%20passed-brightgreen)
 
-[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![LlamaIndex](https://img.shields.io/badge/Orchestration-LlamaIndex-6B46C1)](https://www.llamaindex.ai/)
-[![MongoDB](https://img.shields.io/badge/Database-MongoDB-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Arize Phoenix](https://img.shields.io/badge/Observability-Arize%20Phoenix-EA580C)](https://phoenix.arize.com/)
+DishBot is a GenAI-powered customer support backend designed to handle DishTV-related queries, product enquiries, recharge requests, transaction history and support escalation through a single conversational API. It also answers questions about TechChefz Digital using a dedicated knowledge base.
 
-DishBot is a supervisor–worker AI assistant developed as part of a GenAI engineering training assignment. It classifies customer messages, routes them to specialised workers, retrieves relevant information from local knowledge bases and MongoDB, and maintains conversation state across requests.
+The application combines LlamaIndex Workflows, Claude, retrieval-augmented generation (RAG), locally generated embeddings and MongoDB to provide context-aware support. It uses Arize Phoenix for observability and exposes a minimal set of FastAPI endpoints.
 
-> **Demo scope:** This is a standalone backend, not an integration with the live DishTV website. Recharge transactions and support tickets are simulated; no real payments or live agent connections occur.
+> **Project scope:** DishBot is a training and demonstration project. Recharge transactions and human-agent escalation are simulated; it does not process real payments or connect to DishTV's live support systems.
 
 ## Table of contents
 
-- [Key features](#key-features)
+- [Features](#features)
 - [Technology stack](#technology-stack)
-- [Architecture](#architecture)
-- [Workflow and intent routing](#workflow-and-intent-routing)
-- [Ingestion and RAG pipeline](#ingestion-and-rag-pipeline)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
 - [API reference](#api-reference)
 - [Chatbot demonstration](#chatbot-demonstration)
-- [Database design](#database-design)
+- [Knowledge bases and data storage](#knowledge-bases-and-data-storage)
 - [Observability](#observability)
-- [Testing and validation](#testing-and-validation)
+- [Testing](#testing)
 - [Security and limitations](#security-and-limitations)
 
-## Key features
+## Features
 
-- **Intelligent routing:** A Claude-powered supervisor classifies messages into six supported intents and dispatches them through event-driven LlamaIndex workflows.
-- **Grounded answers:** Product information comes from MongoDB, while company information and DishTV FAQs are retrieved from indexed knowledge bases with source references.
-- **Local embeddings:** BGE-small generates 384-dimensional document and query embeddings locally on CPU, with no paid embedding API.
-- **Multi-turn conversations:** History-aware query rewriting, follow-up questions and persistent conversation checkpoints support contextual interactions.
-- **Human-in-the-loop recharge:** Structured extraction, validation and explicit user confirmation are required before executing a mock recharge tool.
-- **Support escalation:** Direct human-agent requests, negative sentiment and repeated unresolved technical issues can trigger simulated support tickets.
-- **Observability:** Phoenix/OpenInference traces record routing and model activity; token usage and estimated LLM costs are tracked.
-- **Minimal REST API:** Three application endpoints with Pydantic validation and interactive Swagger documentation.
+| Feature | Description |
+| --- | --- |
+| General conversation | Handles greetings and general customer interactions. |
+| Product enquiries | Retrieves product descriptions and source references from MongoDB. |
+| Company information | Answers TechChefz questions using retrieved knowledge-base content. |
+| DishTV assistance | Retrieves FAQs, technical error information and troubleshooting guidance. |
+| Recharge requests | Collects the amount and package, requests explicit confirmation and records a simulated recharge. |
+| Recharge history | Retrieves the user's most recent recharge transactions. |
+| Support escalation | Generates a simulated support ticket on request or when escalation conditions are met. |
+| Conversation memory | Maintains context and pending actions across requests using the same user ID. |
+| Observability | Records routing, retrieval and model activity through Arize Phoenix. |
 
 ## Technology stack
 
-| Layer | Technology | Purpose |
-|---|---|---|
-| Language | Python 3.11 | Application logic |
-| Agent orchestration | LlamaIndex Workflows | Start, routing, worker and stop events |
-| LLM | Anthropic Claude Haiku (`claude-haiku-5-5`, configurable) | Intent classification, structured extraction and generation |
-| Embeddings | Hugging Face `BAAI/bge-small-en-v1.5` | Local semantic embeddings (384 dimensions) |
-| Vector storage | LlamaIndex persisted vector indexes | Similarity search and retrieval |
-| Database | MongoDB / PyMongo | Products, recharge history and conversation state |
-| API | FastAPI / Uvicorn | HTTP endpoints and Swagger UI |
-| Validation | Pydantic v2 | API schemas, state and structured outputs |
-| Observability | Arize Phoenix / OpenInference | Tracing and routing inspection |
-| Dependency management | uv | Environment and dependency resolution |
-| Testing | pytest, pytest-asyncio, mongomock | Unit, integration and offline tests |
-
-## Architecture
-```mermaid
-flowchart TD
-    U[POST /chat] --> S0[StartEvent]
-    S0 --> L[load_state from MongoDB]
-    L --> SUP{Supervisor LLM<br/>IntentResult}
-    SUP -->|ProductEvent| P[Product node<br/>LLM entity -> MongoDB -> LLM answer + source_url]
-    SUP -->|CompanyEvent| R[RAG node<br/>query rewrite -> top-3 -> grounded answer]
-    SUP -->|RechargeEvent| RC[Recharge node<br/>extract -> slot fill -> approval -> perform_recharge]
-    SUP -->|HistoryEvent| H[History node<br/>last 5, newest first]
-    SUP -->|SupportEvent| SP[Support node<br/>mock ticket]
-    SUP -->|GeneralEvent| G[General chat]
-    SUP -->|TroubleshootEvent| T[Troubleshooting bonus<br/>DishTV FAQ, repeats -> support]
-    P & R & RC & H & SP & G & T --> PE[persist: state checkpoint + chat log]
-    PE --> E[StopEvent]
-```
-Troubleshooting and DishTV-FAQ help are **internal sub-routes of `general_chat`** (decided by the `topic` field), so the six assignment intents are unchanged.
-
-## Workflow and intent routing
-
-Every `POST /chat` request starts a workflow. The application loads the saved conversation state, classifies the current message, runs the selected worker, persists the updated state and returns the final response.
-
-| Intent | Worker | Behaviour |
-|---|---|---|
-| `general_chat` | General | Greetings, conversational responses and internal FAQ/troubleshooting routing |
-| `product_inquiry` | Products | Extract product name, query MongoDB and generate a grounded answer with its source URL |
-| `company_info` | RAG | Rewrite queries using conversation history, retrieve relevant passages and cite sources |
-| `recharge_request` | Recharge | Extract amount/package, fill missing fields, ask for confirmation and execute a mock transaction only on approval |
-| `history_check` | History | Return up to five most recent recharge transactions for the request's user |
-| `escalate_support` | Support | Generate a simulated ticket and explicitly identify the handoff as a demo |
-
-The supervisor uses a Pydantic-validated `IntentResult`. Application rules enforce confirmation handling and safe fallbacks. Technical troubleshooting remains a sub-route rather than a seventh assignment intent.
-
-### Human-in-the-loop recharge
-
-```mermaid
-flowchart TD
-    A[Recharge request] --> B[Extract amount and package]
-    B --> C{All details present?}
-    C -->|No| D[Ask for missing details]
-    D --> B
-    C -->|Yes| E[Save pending recharge and request approval]
-    E --> F{Explicit confirmation?}
-    F -->|Yes| G[Re-read saved state and validate approval]
-    G --> H[Execute mock recharge tool]
-    H --> I[Save transaction and clear pending state]
-    F -->|No| J[Cancel and clear pending state]
-    F -->|Unclear or revised details| B
-```
-
-The LLM extracts details but cannot authorise a transaction. Approval is validated in application code against state stored in MongoDB. Each operation uses an idempotent mock transaction ID to prevent duplicate records when retried.
-
-## Ingestion and RAG pipeline
-
-DishBot maintains separate indexes for the DishTV and TechChefz knowledge bases.
-
-```mermaid
-flowchart LR
-    A[JSON and PDF sources] --> B[Load and validate]
-    B --> C[Clean and deduplicate]
-    C --> D[Create documents]
-    D --> E[Chunk text]
-    E --> F[Local BGE embeddings]
-    F --> G[Persist indexes and manifests]
-    G --> H[Retrieve and rerank]
-    H --> I[Top 3 passages]
-```
-
-| Configuration | Default |
-|---|---|
-| Chunk size | 384 tokenizer tokens |
-| Chunk overlap | 64 tokens |
-| Embedding dimensions | 384 |
-| Retrieval top K | 3 |
-| Index directory | `storage/` |
-| Embedding device | CPU |
-
-The pipeline loads supplied JSON and PDF data, validates records, retains source metadata and builds persistent LlamaIndex indexes. A manifest records embedding configuration, chunking and source fingerprints to detect incompatible or outdated indexes.
-
-The retrieval layer combines semantic similarity with priority for exact DishTV error codes and specific TechChefz section-title matches. It returns the best three chunks with source metadata and original similarity scores. For company responses, history-aware query rewriting precedes retrieval; Claude generates answers using the retrieved context and declares the references used.
-
-Unchanged compatible indexes can be reused. Changing the embedding configuration requires rebuilding the indexes. Ingestion and direct retrieval do not invoke Claude or require a paid embedding service. The initial local model download requires network access.
+| Technology | Purpose |
+| --- | --- |
+| Python 3.11 | Application development |
+| FastAPI / Uvicorn | REST API and local server |
+| LlamaIndex Workflows | Event-driven orchestration and intent routing |
+| Anthropic Claude | Intent classification, information extraction and response generation |
+| Hugging Face — `BAAI/bge-small-en-v1.5` | Local, open-source text embeddings (384 dimensions) |
+| LlamaIndex vector storage | Persistent knowledge-base indexes and similarity search |
+| MongoDB / PyMongo | Product data, conversation state and recharge history |
+| Pydantic | Request, response and data validation |
+| PyPDF | PDF document processing |
+| Arize Phoenix / OpenInference | Tracing and observability |
+| pytest | Automated testing |
+| uv | Dependency management and virtual environments |
 
 ## Project structure
 
-The source code is grouped under the `app/` package. All supervisor, worker and
-shared helper implementations are consolidated in **`app/agents/nodes.py`**.
-The LlamaIndex workflow still has distinct event-driven steps for the six intents.
-The directory consolidation follows the mentor's revised structure guidance;
-the logical supervisor–worker architecture remains unchanged. The mentor also revised the public chat request to use just the message and user ID; the internal session identity and original state schemas are retained.
-
 ```text
 dishbot/
-├── main.py                    # Small entry point (uv run python main.py)
+├── main.py                       # Application entry point
 ├── app/
-│   ├── main.py                # FastAPI application instance
-│   ├── core/
-│   │   ├── config.py          # Environment and model settings
-│   │   ├── model_provider.py  # Claude and local BGE provider
-│   │   ├── tracing.py         # Phoenix instrumentation
-│   │   └── usage.py           # Token and cost tracking
+│   ├── main.py                   # FastAPI application instance
 │   ├── api/
 │   │   └── v1/
-│   │       └── routes.py      # Exactly three application endpoints
-│   ├── schemas/
-│   │   └── models.py          # Pydantic request, response and state
-│   ├── database/
-│   │   └── connection.py      # MongoDB repository
+│   │       └── routes.py         # API endpoints
+│   ├── core/
+│   │   ├── config.py             # Environment and application settings
+│   │   ├── model_provider.py     # Claude and embedding configuration
+│   │   ├── tracing.py            # Phoenix integration
+│   │   └── usage.py              # Token usage and estimated cost
 │   ├── agents/
-│   │   ├── nodes.py           # All supervisor and worker functions
-│   │   ├── workflow.py        # LlamaIndex event-driven steps
-│   │   └── retrieval.py       # Top-3 search and reranking
+│   │   ├── nodes.py              # Consolidated routing and handler logic
+│   │   ├── workflow.py           # LlamaIndex event-driven workflow
+│   │   └── retrieval.py          # Knowledge-base retrieval and ranking
+│   ├── schemas/
+│   │   └── models.py             # Pydantic schemas
+│   ├── database/
+│   │   └── connection.py         # MongoDB access and persistence
 │   └── ingestion/
-│       ├── loaders.py         # Load and validate JSON / PDF
-│       ├── pipeline.py        # Chunking, embedding and indexing
-│       ├── vector_store.py    # Persistent indexes and manifests
-│       ├── seed_data.py       # MongoDB demo data
-│       └── retrieval_check.py # Retrieval evaluation
-├── data/                      # Authorised knowledge and product data
-├── tests/                     # Automated and opt-in integration tests
-├── storage/                   # Generated indexes (local; ignored by Git)
-├── .env.example
+│       ├── loaders.py            # Source document loading
+│       ├── pipeline.py           # Ingestion and embedding generation
+│       ├── vector_store.py       # Index persistence and compatibility
+│       ├── seed_data.py          # Initial database records
+│       └── retrieval_check.py    # Retrieval smoke tests
+├── data/                        # Authorised source and processed data
+├── storage/                     # Generated local vector indexes
+├── tests/                       # Automated test suite
+├── .env.example                 # Environment configuration template
 ├── .gitignore
 ├── .python-version
 ├── pyproject.toml
@@ -185,81 +97,58 @@ dishbot/
 └── README.md
 ```
 
-Standard Python package `__init__.py` files are omitted from the diagram.
-There is no separate `nodes/` directory and no duplicated implementation.
-
-### Consolidated nodes
-
-| Function in `app/agents/nodes.py` | Role |
-|---|---|
-| `classify_intent()` | Supervisor classification and routing |
-| `handle_products()` | MongoDB product lookup |
-| `handle_rag()` | Query rewriting, retrieval and grounded generation |
-| `handle_recharge()` | Slot filling, explicit approval, mock tool invocation |
-| `handle_history()` | Most recent five transactions |
-| `handle_support()` | Mock ticket and support escalation |
-| `handle_general()` | General conversation |
-| `handle_troubleshoot()` | Internal DishTV troubleshooting sub-route |
-
-The event classes and `@step` methods, including StartEvent and StopEvent, are
-in `app/agents/workflow.py`. The six assignment intents have not changed.
-
+Package initialisation files are omitted from the tree for readability. The local `.env`, generated indexes and virtual environment are not intended for version control.
 
 ## Getting started
 
 ### Prerequisites
 
-- Python 3.11 and [uv](https://docs.astral.sh/uv/)
-- MongoDB Community Server running locally (MongoDB Compass is optional)
+- Python 3.11
+- [uv](https://docs.astral.sh/uv/getting-started/installation/)
+- [MongoDB Community Server](https://www.mongodb.com/try/download/community)
 - A valid Anthropic API key with access to the configured Claude model
-- Organisation approval for processing retrieved knowledge and conversation context through Anthropic
-- Authorised copies of the required knowledge-base files under `data/`
+- Authorised access to the source knowledge-base documents
 
-The commands below use Windows PowerShell. Run them from the project root (the folder containing the root `main.py`).
+The following commands use Windows PowerShell. Run them from the directory containing the root `main.py`.
 
-### 1. Install the dependencies
+### 1. Clone and install
 
 ```powershell
+git clone https://github.com/pavan0529/-DishBot----An-Agentic-Support-System-for-DishTV.git dishbot
+cd dishbot
 uv sync
 ```
 
-If moving from a working DishBot checkout, keep its current resolved `uv.lock`, `.env`, and local `storage/` directory. This refactor does not change dependency declarations, the MongoDB schema, embedding settings or index locations. The bundled lock originates from the original archive and may need regeneration. For a fresh checkout with an outdated lock, regenerate the lock and exported requirements:
+### 2. Configure environment variables
 
-```powershell
-uv lock
-uv sync
-uv export --format requirements-txt --no-dev --no-hashes -o requirements.txt
-```
-
-### 2. Configure the environment
-
-For a fresh checkout only, create a local configuration file:
+For a new checkout only:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Do not overwrite an existing working `.env`. Edit the file locally and set the values required by your environment.
+Edit `.env` locally and supply your Anthropic API key. Do not overwrite an existing working configuration.
 
-| Variable | Purpose / example |
-|---|---|
-| `ANTHROPIC_API_KEY` | Your Anthropic API key; never commit this value |
+| Variable | Default or required value |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Your private Anthropic API key |
 | `LLM_PROVIDER` | `anthropic` |
 | `LLM_MODEL` | `claude-haiku-5-5` |
+| `MAX_OUTPUT_TOKENS` | `300` |
 | `EMBEDDING_PROVIDER` | `huggingface` |
 | `EMBEDDING_MODEL` | `BAAI/bge-small-en-v1.5` |
 | `EMBEDDING_DIMENSIONS` | `384` |
 | `EMBEDDING_DEVICE` | `cpu` |
-| `ANTHROPIC_DATA_APPROVED` | `false` by default; set to `true` only after approval |
+| `ANTHROPIC_DATA_APPROVED` | `false` (enable only with organisational permission) |
 | `MONGODB_URI` | `mongodb://localhost:27017` |
 | `MONGODB_DATABASE` | `dishbot` |
 | `VECTOR_STORE_PATH` | `storage` |
 | `PHOENIX_ENABLED` | `true` |
 | `PHOENIX_COLLECTOR_ENDPOINT` | `http://localhost:6006` |
 
-See `.env.example` for all supported settings. Model availability depends on the API key and provider account; verify it with the provider check.
+See `.env.example` for the complete configuration. Set `ANTHROPIC_DATA_APPROVED=true` only after obtaining permission to send conversation context and retrieved passages to Anthropic. Model availability and API credits depend on the provider account.
 
-### 3. Build and verify the knowledge bases
+### 3. Prepare the knowledge bases
 
 ```powershell
 uv run python -m app.core.model_provider --local
@@ -267,67 +156,67 @@ uv run python -m app.ingestion.pipeline
 uv run python -m app.ingestion.retrieval_check
 ```
 
-To force a rebuild when changing embedding settings:
+The first execution may download the embedding model from Hugging Face. Embeddings are generated locally without paid embedding API calls. To rebuild the indexes when required:
 
 ```powershell
 uv run python -m app.ingestion.pipeline --rebuild
 ```
 
-### 4. Seed MongoDB
+### 4. Initialise MongoDB
 
-Start MongoDB before running:
+Ensure MongoDB is running, then execute:
 
 ```powershell
 uv run python -m app.ingestion.seed_data
 ```
 
-Seeding upserts the three supplied product records and six dummy recharge transactions. Existing records are not deleted.
+This seeds the supplied product records and six dummy recharge transactions for `user_001`. Repeated seeding does not duplicate these records or delete existing transactions.
 
-### 5. Check Claude and the embedding model
+### 5. Validate model access
 
-After obtaining approval and API access:
+After confirming data-processing approval and API access:
 
 ```powershell
 uv run python -m app.core.model_provider --check
 ```
 
-This performs a small paid Claude generation check and local embedding validation. Embedding generation has no API charge.
+This performs a local embedding check and a small paid Claude generation request.
 
-### 6. Start the services
+### 6. Start the application
 
-**Terminal 1 — Phoenix**
+**Terminal 1 — Arize Phoenix**
 
 ```powershell
 uvx --from arize-phoenix phoenix serve
 ```
 
-**Terminal 2 — DishBot**
+**Terminal 2 — FastAPI**
 
 ```powershell
 uv run python main.py
 ```
 
-| Interface | URL |
-|---|---|
+| Service | Local URL |
+| --- | --- |
 | Swagger UI | [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) |
-| API health | [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) |
+| Health check | [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health) |
 | Phoenix dashboard | [http://localhost:6006](http://localhost:6006) |
 
-Start Phoenix before DishBot; if tracing was unavailable at startup, restart DishBot after Phoenix is running.
+Start Phoenix before FastAPI to enable tracing on application startup.
 
 ## API reference
 
-The application exposes exactly three business endpoints. FastAPI also provides its built-in documentation routes.
+DishBot provides three application endpoints:
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/health` | MongoDB connectivity, index readiness, model configuration and tracing status |
-| POST | `/rag/retrieve` | Direct local retrieval without LLM answer generation |
-| POST | `/chat` | Run the supervisor–worker conversation workflow |
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/health` | Checks database connectivity, index readiness and model configuration. |
+| POST | `/chat` | Processes a customer message and returns a conversational response. |
+| POST | `/rag/retrieve` | Retrieves relevant knowledge-base chunks without generating an LLM answer. |
 
 ### POST /chat
 
-Example request:
+**Request body**
 
 ```json
 {
@@ -336,130 +225,154 @@ Example request:
 }
 ```
 
-Illustrative response shape:
+**Illustrative response**
 
 ```json
 {
-  "response": "A grounded answer based on the stored product description.",
+  "response": "A product description based on the stored knowledge.",
   "source": "https://www.dishtv.in/",
   "status": "success"
 }
 ```
 
-The actual answer and source depend on the selected worker and retrieved records. Sources may contain URLs, document/page references, or be `null` when no external reference is applicable. Use the same `user_id` for related follow-up messages. The mentor's revised API contract requires only `message` and `user_id`; the server deterministically derives a private internal `conversation_id` from the user ID. This preserves checkpointing, repeat-issue tracking and human approval without requiring the client to manage a conversation ID. Extra request fields (including the old client-supplied `conversation_id`) are rejected with HTTP 422.
+The actual answer and source depend on the selected route and available data. The source may be a URL, a document reference or `null`.
 
-Each user has one ongoing session through this API. Older manually named conversation documents remain in MongoDB unchanged and are not implicitly resumed; this avoids accidentally approving a pending recharge from a different old conversation. The existing recharge history is still retrieved by user ID. Reuse the same user ID to continue a new session across application restarts.
+Only `message` and `user_id` are required. Conversation identity is managed internally by the server; clients do not need to provide a conversation ID. Keep the same user ID for related follow-up messages and multi-turn recharge requests.
 
 ### POST /rag/retrieve
 
 ```json
 {
-  "query": "Does TechChefz provide AI and automation services?",
+  "query": "What services does TechChefz offer?",
   "knowledge_base": "techchefz"
 }
 ```
 
-Use `dishtv` or `techchefz` to search a specific index; omit `knowledge_base` or set it to `null` to search both. The response includes the query, status and ranked chunks containing text, similarity scores, source references and metadata.
+The endpoint returns ranked chunks, their text, similarity scores, source references and metadata. Choose `dishtv` or `techchefz` as the knowledge base, or omit the field to search both.
 
-### Error handling
+### GET /health
 
-Invalid API inputs use FastAPI/Pydantic validation. The application maps missing configuration, database or index unavailability, provider failures, rate limits and timeouts to appropriate HTTP error responses without exposing secrets or raw stack traces. The health endpoint checks configuration and readiness, not live Claude connectivity.
+Returns the application's readiness information, including MongoDB connectivity, vector index compatibility, key configuration and Phoenix tracing status. It does not make a live Claude generation request.
+
+Invalid inputs, missing indexes, database errors and provider failures are handled through appropriate HTTP responses.
 
 ## Chatbot demonstration
 
-Open Swagger UI, expand `POST /chat`, select **Try it out**, enter the request JSON and execute.
+Open Swagger UI, expand `POST /chat`, select **Try it out**, enter the request body and click **Execute**.
 
-| Scenario | Example message | Demonstrates |
-|---|---|---|
-| General chat | Hello, how are you? | General worker |
-| Product inquiry | Tell me about Dish SMRT Hub. | MongoDB product lookup and source |
-| Company information | What services does TechChefz offer? | Grounded RAG generation |
-| Conversation context | Where is the company headquartered? | History-aware follow-up in the same conversation |
-| Recharge | I want to recharge my account. | Slot filling and approval |
-| Transaction history | Show my last five recharges. | User-specific history |
-| Support escalation | I want to talk to a human. | Simulated support ticket |
-| Technical issue | What is DishTV error 301? | FAQ/technical error retrieval |
+| Scenario | Example message |
+| --- | --- |
+| General conversation | Hello, how are you? |
+| Product enquiry | Tell me about Dish SMRT Hub. |
+| Company information | What services does TechChefz offer? |
+| Recharge request | I want to recharge my DishTV account. |
+| Recharge history | Show my last five recharges. |
+| Troubleshooting | What is DishTV error 301? |
+| Support escalation | I want to talk to a human. |
 
-For the seeded history scenario use `user_001`. Use distinct demo user IDs for independent conversations. Keep the same user ID throughout a recharge or a related follow-up.
+Use `user_001` for the seeded recharge history. Use a separate demo user ID for an independent conversation.
 
-### Example recharge conversation
+### Multi-turn recharge example
 
-Illustrative multi-turn interaction; exact bot wording may vary.
+Send the following messages one at a time using the same user ID:
 
-| Participant | Message |
-|---|---|
-| User | I want to recharge my account. |
-| DishBot | Please provide the amount and package name. |
-| User | ₹500 for the Hindi package. |
-| DishBot | You are about to recharge for ₹500 on the Hindi package. Do you approve? (Yes/No) |
-| User | Yes |
-| DishBot | Mock recharge successful; a simulated transaction ID is returned. |
+1. `I want to recharge my DishTV account.`
+2. `₹500 for Dummy Pack A.`
+3. Review the bot's confirmation prompt.
+4. Respond with `Yes` to approve the simulated recharge, or `No` to cancel.
 
-Test cancellation by starting another mock recharge and replying `No` instead. Verify no new transaction is created by the cancelled request. The package is illustrative; no actual payment is processed.
+On approval the system records a mock transaction. No real payment is made; cancellation must not create a transaction.
 
-## Database design
+## Knowledge bases and data storage
 
-The default MongoDB database is `dishbot`.
+### Knowledge bases
 
-| Collection | Contents |
-|---|---|
-| `products_collection` | Product name, description and source URL for Dish HD, Dish SMRT Hub and Dish Hybrid |
-| `recharge_history_collection` | User ID, transaction ID, amount, package, date, status and demo flags |
-| `chats_collection` | Conversation turn documents (`kind="turn"`) and workflow state checkpoints (`kind="state"`) |
+- **DishTV:** Extracted website FAQs, product and technical support information.
+- **TechChefz:** Supplied company documentation and extracted text.
 
-Conversation state is keyed by the user ID and the server-generated internal conversation ID and includes bounded history, current intent, last product, pending recharge details, confirmation status and issue counters. The workflow checkpoints state after every turn so it can be restored on subsequent requests.
+The ingestion process validates records, removes duplicates, creates text chunks, generates local embeddings and persists separate LlamaIndex indexes. Retrieved content is used to ground chatbot answers with source references.
 
-MongoDB stores structured records and conversation history. Document embeddings and vector indexes are persisted separately in LlamaIndex local storage.
+| Retrieval setting | Value |
+| --- | --- |
+| Embedding dimensions | 384 |
+| Chunk size | 384 tokens |
+| Chunk overlap | 64 tokens |
+| Similarity top-k | 3 |
+| Index storage | `storage/dishtv` and `storage/techchefz` |
+
+### MongoDB collections
+
+The default database is `dishbot`.
+
+| Collection | Purpose |
+| --- | --- |
+| `products_collection` | Product descriptions and source URLs |
+| `recharge_history_collection` | Dummy and simulated recharge transactions |
+| `chats_collection` | Conversation turns and workflow state checkpoints |
+
+MongoDB stores structured records and conversation state, while the document vectors are stored in local LlamaIndex indexes.
 
 ## Observability
 
-Arize Phoenix, together with OpenInference instrumentation, makes workflow execution inspectable through traces. The custom `supervisor.route` span exposes the chosen intent, and LlamaIndex instrumentation records model, embedding and retrieval operations. Application usage tracking estimates generation cost from reported token counts.
+Arize Phoenix and OpenInference instrumentation provide visibility into:
 
-To inspect a trace:
+- Intent classification and the selected route.
+- Available LLM, embedding and retrieval spans.
+- Execution timing and errors recorded by the instrumentation.
 
-1. Start Phoenix and DishBot.
-2. Send a product inquiry or a company information request through Swagger.
-3. Open the Phoenix dashboard and select the DishBot trace project.
-4. Inspect the supervisor routing span, worker activity and available model/retrieval spans.
-5. Capture an authorised screenshot showing the selected route and worker execution for the assignment demonstration.
+With Phoenix running, submit a chatbot request and open [the Phoenix dashboard](http://localhost:6006). Select the DishBot project, open a trace and inspect the `supervisor.route` span and available model and retrieval activity. The application separately tracks token usage and estimated Claude API costs.
 
-Do not publish unredacted traces: they may contain user messages or retrieved knowledge. Cost estimates are not billing statements. The embedding API cost is zero; Claude usage is billed by the provider. Adjust configured pricing if changing models or provider rates, and enforce spending limits at the provider account level.
+If Phoenix is not reachable at application startup, start it and restart DishBot before testing tracing.
 
-## Testing and validation
+## Testing
 
-Run the default offline suite:
+Run the automated test suite:
 
 ```powershell
 uv run python -m pytest -v
 ```
 
-The offline suite covers request validation, supervisor routing, recharge confirmation and cancellation, memory, database operations, retrieval, provider error mapping and observability behaviour using test doubles. Real model tests are opt-in.
+The suite covers API validation, intent routing, conversation memory, recharge confirmation and cancellation, retrieval, database interactions, provider errors and observability.
 
-| Validation | Reported local result |
-|---|---|
-| Automated suite after retrieval patch | 128 passed, 5 skipped |
-| Local knowledge-base retrieval check | 5/5 passed |
-| Swagger chat demonstration | All six intent routes tested successfully |
-| Live support escalation | HTTP 200, simulated ticket returned |
+**Reported local test results after the mentor-requested refactor:**
 
-These are **pre-refactor baseline results** reported from the development machine, not new test results for this package layout. The package refactor was checked for syntax, imports, root configuration paths and preservation of node logic; the revised two-field request and generated session routing were additionally checked in an isolated API smoke test with stubbed backend dependencies; the full pytest suite and live services must be re-run on the development machine with Python 3.11 and the installed dependencies. The five skipped tests require explicit opt-in for local model or real Anthropic integration testing.
+| Result | Count |
+| --- | ---: |
+| Passed | 134 |
+| Skipped | 5 |
+| Failed | 0 |
+| Warnings | 15 |
 
-**Optional local model test:**
+The reported warnings are dependency deprecation warnings. Optional local-model and live Anthropic tests require explicit opt-in.
+
+To test the real local embedding model:
 
 ```powershell
-$env:RUN_LOCAL_MODEL_TESTS="1"
+$env:RUN_LOCAL_MODEL_TESTS = "1"
 uv run python -m pytest tests/test_local_model.py -v
 Remove-Item Env:RUN_LOCAL_MODEL_TESTS
 ```
 
-**Optional Claude integration tests :**
+To test live Claude integration (requires an approved, funded API key):
 
 ```powershell
-$env:RUN_ANTHROPIC_TESTS="1"
+$env:RUN_ANTHROPIC_TESTS = "1"
 uv run python -m pytest tests/test_real_anthropic.py -v
 Remove-Item Env:RUN_ANTHROPIC_TESTS
 ```
 
-Run live tests only with approved data, appropriate API access and sufficient credits. Confirm cancellation, state restoration after restart and actual Phoenix routing traces during final acceptance testing.
+## Security and limitations
 
+- Never commit API keys, the local `.env`, generated model files, database dumps or unredacted traces.
+- This backend is intended for local demonstration. It does not implement production authentication; a supplied user ID is not proof of identity.
+- Use dummy customer identifiers. Recharge and support ticket operations are simulated.
+- Send retrieved documents and conversation context to Anthropic only with organisational approval.
+- Share source company documents and screenshots only with authorised recipients.
+- Local embedding generation has no embedding API charge; Claude generation is subject to the provider's usage charges.
+- Product and support answers depend on the supplied knowledge bases. Verify current offers and service terms with DishTV.
 
+---
+
+**Author:** Pavan Sai Teja  
+**Project:** GenAI Engineer — Router Agent Assignment  
+**Repository:** [DishBot — An Agentic Support System for DishTV](https://github.com/pavan0529/-DishBot----An-Agentic-Support-System-for-DishTV)
