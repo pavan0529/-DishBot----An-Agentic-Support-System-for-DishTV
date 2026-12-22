@@ -360,19 +360,3 @@ $env:RUN_ANTHROPIC_TESTS = "1"
 uv run python -m pytest tests/test_real_anthropic.py -v
 Remove-Item Env:RUN_ANTHROPIC_TESTS
 ```
-
-## Security and limitations
-
-- Never commit API keys, the local `.env`, generated model files, database dumps or unredacted traces.
-- This backend is intended for local demonstration. It does not implement production authentication; a supplied user ID is not proof of identity.
-- Use dummy customer identifiers. Recharge and support ticket operations are simulated.
-- Send retrieved documents and conversation context to Anthropic only with organisational approval.
-- Share source company documents and screenshots only with authorised recipients.
-- Local embedding generation has no embedding API charge; Claude generation is subject to the provider's usage charges.
-- Product and support answers depend on the supplied knowledge bases. Verify current offers and service terms with DishTV.
-
----
-
-**Author:** Pavan Sai Teja  
-**Project:** GenAI Engineer — Router Agent Assignment  
-**Repository:** [DishBot — An Agentic Support System for DishTV](https://github.com/pavan0529/-DishBot----An-Agentic-Support-System-for-DishTV)
