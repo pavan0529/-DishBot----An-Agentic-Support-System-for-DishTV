@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DishBot — DishTV Support Assistant</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M9.5 19.5a6.5 6.5 0 0 1 9.2-9.2l-9.2 9.2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M14.2 14.8l3.3 3.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18.5 9.5a6.5 6.5 0 0 1 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+            <path d="M19.8 6.5a10 10 0 0 1 5.7 5.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.65"/>
+            <path d="M12.5 23.5h7M16 20v3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">DishBot</div>
+          <div class="brand-sub">DishTV &amp; TechChefz Support</div>
+        </div>
+        <button id="sidebar-close" class="icon-btn mobile-only" type="button" aria-label="Close sidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <nav class="nav-list" role="tablist" aria-label="Workspace views">
+        <button class="nav-item active" type="button" role="tab" aria-selected="true" data-view="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Support Chat</span>
+        </button>
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-view="rag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span>Knowledge Search</span>
+        </button>
+        <button class="nav-item" type="button" role="tab" aria-selected="false" data-view="health">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>System Status</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- User session control -->
+      <section class="sidebar-section" aria-labelledby="session-heading">
+        <div class="section-header">
+          <h2 id="session-heading" class="section-label">Active User ID</h2>
+          <button id="clear-view-btn" class="text-btn" type="button" title="Clears messages shown in this browser only; server memory stays per User ID">
+            Clear view
+          </button>
+        </div>
+        <div class="user-input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/>
+          </svg>
+          <input
+            id="user-id-input"
+            type="text"
+            value="user_001"
+            maxlength="100"
+            spellcheck="false"
+            autocomplete="off"
+            aria-label="User ID"
+            placeholder="e.g. user_001"
+          />
+        </div>
+        <div class="preset-row">
+          <button class="preset-chip active" type="button" data-user="user_001">user_001</button>
+          <button class="preset-chip" type="button" data-user="demo_user_2">demo_user_2</button>
+        </div>
+        <p class="section-hint">
+          <code>user_001</code> includes seeded recharge history. Conversation memory is isolated per User ID.
+        </p>
+      </section>
+
+      <div class="sidebar-divider"></div>
+
+      <!-- Quick prompts -->
+      <section class="sidebar-section prompts-section" aria-labelledby="prompts-heading">
+        <h2 id="prompts-heading" class="section-label">Quick Scenarios</h2>
+        <div class="quick-list">
+          <button class="quick-item" type="button" data-prompt="Tell me about Dish SMRT Hub.">
+            <span class="quick-tag">Product</span>
+            <span class="quick-text">Tell me about Dish SMRT Hub.</span>
+          </button>
+          <button class="quick-item" type="button" data-prompt="What services does TechChefz offer?">
+            <span class="quick-tag">Company</span>
+            <span class="quick-text">TechChefz services overview</span>
+          </button>
+          <button class="quick-item" type="button" data-prompt="I want to recharge my DishTV account.">
+            <span class="quick-tag">Recharge</span>
+            <span class="quick-text">Start a simulated recharge</span>
+          </button>
+          <button class="quick-item" type="button" data-prompt="Show my last five recharges.">
+            <span class="quick-tag">History</span>
+            <span class="quick-text">Show my last five recharges</span>
+          </button>
+          <button class="quick-item" type="button" data-prompt="What is DishTV error 301?">
+            <span class="quick-tag">Support</span>
+            <span class="quick-text">Troubleshoot error 301</span>
+          </button>
+          <button class="quick-item" type="button" data-prompt="I want to talk to a human.">
+            <span class="quick-tag">Escalate</span>
+            <span class="quick-text">Connect to a human agent</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Sidebar footer status -->
+      <footer class="sidebar-footer">
+        <button id="sidebar-status-card" class="status-mini" type="button" data-goto="health" title="View system status">
+          <span id="sidebar-status-dot" class="status-dot loading"></span>
+          <div class="status-mini-text">
+            <span id="sidebar-status-label" class="status-mini-title">Checking backend…</span>
+            <span id="sidebar-status-sub" class="status-mini-sub">Connecting to /health</span>
+          </div>
+        </button>
+        <div class="footer-links">
+          <a id="docs-link" href="/docs" target="_blank" rel="noopener noreferrer">API Docs</a>
+          <span aria-hidden="true">·</span>
+          <a id="phoenix-link" href="http://localhost:6006" target="_blank" rel="noopener noreferrer">Phoenix</a>
+        </div>
+      </footer>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-open" class="icon-btn mobile-only" type="button" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <h1 id="view-title" class="view-title">Support Chat</h1>
+            <p id="view-subtitle" class="view-subtitle">Agentic DishTV support · Supervisor–Worker Workflow</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <div id="header-user-pill" class="user-pill" title="Active session user_id">
+            <span class="pill-dot"></span>
+            <span id="header-user-id">user_001</span>
+          </div>
+          <button id="header-status-pill" class="status-pill loading" type="button" data-goto="health" title="Open system status">
+            <span class="status-dot loading"></span>
+            <span id="header-status-text">Checking</span>
+          </button>
+          <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW: Support Chat -->
+      <main id="view-chat" class="view active" role="tabpanel">
+        <div id="chat-scroll" class="chat-scroll">
+          <div class="chat-container">
+            <!-- Empty state -->
+            <section id="chat-empty" class="empty-state">
+              <div class="empty-badge">Demo Support Workspace</div>
+              <h2 class="empty-title">How can I help with DishTV today?</h2>
+              <p class="empty-desc">
+                Ask about DishTV set-top boxes, TechChefz Digital services, account recharge history,
+                troubleshooting steps, or escalate to a simulated support agent.
+              </p>
+
+              <div class="starter-grid">
+                <button class="starter-card" type="button" data-prompt="Tell me about Dish SMRT Hub.">
+                  <span class="starter-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="12" rx="2"/><path d="M8 21h8M12 19v2M7 13h2"/></svg>
+                  </span>
+                  <span class="starter-title">Product Enquiry</span>
+                  <span class="starter-sub">Compare Dish HD, Dish SMRT Hub &amp; Dish Hybrid</span>
+                </button>
+                <button class="starter-card" type="button" data-prompt="What services does TechChefz offer?">
+                  <span class="starter-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M9 17h6"/></svg>
+                  </span>
+                  <span class="starter-title">TechChefz Info</span>
+                  <span class="starter-sub">Search company documentation with page citations</span>
+                </button>
+                <button class="starter-card" type="button" data-prompt="I want to recharge my DishTV account.">
+                  <span class="starter-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                  </span>
+                  <span class="starter-title">Simulated Recharge</span>
+                  <span class="starter-sub">Multi-turn flow with explicit Yes/No approval</span>
+                </button>
+                <button class="starter-card" type="button" data-prompt="What is DishTV error 301?">
+                  <span class="starter-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                  </span>
+                  <span class="starter-title">Troubleshooting</span>
+                  <span class="starter-sub">Look up error codes &amp; guided fix steps</span>
+                </button>
+              </div>
+
+              <div class="scope-banner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+                </svg>
+                <span>
+                  Training &amp; demonstration project. Recharge transactions and support tickets are simulated — no real payments or live agent connections are made.
+                </span>
+              </div>
+            </section>
+
+            <!-- Conversation messages -->
+            <div id="message-list" class="message-list" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <!-- Composer -->
+        <div class="composer-bar">
+          <div class="composer-inner">
+            <form id="chat-form" class="composer-form" novalidate>
+              <textarea
+                id="chat-input"
+                rows="1"
+                maxlength="1000"
+                placeholder="Ask DishBot about products, TechChefz, recharge, or error codes…"
+                aria-label="Message"
+              ></textarea>
+              <div class="composer-actions">
+                <span id="char-count" class="char-count">0 / 1000</span>
+                <button id="send-btn" class="btn-primary send-btn" type="submit" disabled aria-label="Send message">
+                  <span>Send</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+                  </svg>
+                </button>
+              </div>
+            </form>
+            <div class="composer-footnote">
+              <span>Press <kbd>Enter</kbd> to send · <kbd>Shift + Enter</kbd> for new line</span>
+              <span class="footnote-endpoint">POST /chat</span>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW: Knowledge Search (RAG) -->
+      <main id="view-rag" class="view" role="tabpanel" hidden>
+        <div class="panel-scroll">
+          <div class="panel-container">
+            <section class="panel-card search-card">
+              <div class="card-heading-row">
+                <div>
+                  <h2 class="card-title">Semantic Knowledge Base Search</h2>
+                  <p class="card-desc">
+                    Query local LlamaIndex vector stores directly via <code>POST /rag/retrieve</code>.
+                    Runs on local <strong>BAAI/bge-small-en-v1.5</strong> embeddings with <strong>$0 LLM cost</strong>.
+                  </p>
+                </div>
+                <span class="badge badge-neutral">Top-3 Chunks</span>
+              </div>
+
+              <form id="rag-form" class="rag-form" novalidate>
+                <div class="rag-search-row">
+                  <div class="search-input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                    </svg>
+                    <input
+                      id="rag-input"
+                      type="text"
+                      maxlength="1000"
+                      placeholder="e.g. What is DishTV error 301? or Where is TechChefz headquartered?"
+                      aria-label="Knowledge base search query"
+                    />
+                  </div>
+                  <button id="rag-submit" class="btn-primary" type="submit">
+                    Search
+                  </button>
+                </div>
+
+                <div class="rag-controls-row">
+                  <div class="segmented" role="radiogroup" aria-label="Knowledge base filter">
+                    <button type="button" class="seg-btn active" data-kb="">All Knowledge Bases</button>
+                    <button type="button" class="seg-btn" data-kb="dishtv">DishTV</button>
+                    <button type="button" class="seg-btn" data-kb="techchefz">TechChefz</button>
+                  </div>
+                </div>
+              </form>
+
+              <div class="sample-chips">
+                <span class="sample-label">Try:</span>
+                <button type="button" class="sample-chip" data-rag-query="What is DishTV error 301?" data-rag-kb="dishtv">DishTV error 301</button>
+                <button type="button" class="sample-chip" data-rag-query="How can I recharge my DishTV account?" data-rag-kb="dishtv">How to recharge</button>
+                <button type="button" class="sample-chip" data-rag-query="What services does TechChefz Digital offer?" data-rag-kb="techchefz">TechChefz services</button>
+                <button type="button" class="sample-chip" data-rag-query="Where is TechChefz headquartered?" data-rag-kb="techchefz">Headquarters</button>
+                <button type="button" class="sample-chip" data-rag-query="Does TechChefz provide AI and automation services?" data-rag-kb="techchefz">AI &amp; automation</button>
+              </div>
+            </section>
+
+            <div id="rag-status" class="rag-status" hidden></div>
+            <div id="rag-results" class="rag-results"></div>
+
+            <div id="rag-empty" class="rag-empty">
+              <div class="rag-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                </svg>
+              </div>
+              <h3>Inspect retrieved passages without calling Claude</h3>
+              <p>
+                Enter a query above to verify similarity scores, source citations, and metadata across the
+                DishTV FAQ index and TechChefz PDF index.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW: System Status -->
+      <main id="view-health" class="view" role="tabpanel" hidden>
+        <div class="panel-scroll">
+          <div class="panel-container">
+            <section id="health-banner" class="health-banner loading">
+              <div class="health-banner-left">
+                <span id="health-banner-dot" class="status-dot loading"></span>
+                <div>
+                  <h2 id="health-banner-title" class="health-banner-title">Checking system readiness…</h2>
+                  <p id="health-banner-sub" class="health-banner-sub">Querying GET /health</p>
+                </div>
+              </div>
+              <button id="refresh-health-btn" class="btn-secondary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </section>
+
+            <div class="metrics-grid" id="health-metrics">
+              <article class="metric-card">
+                <div class="metric-label">MongoDB</div>
+                <div class="metric-value" id="m-mongo">—</div>
+                <div class="metric-hint">Products, chat state &amp; recharge history</div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">DishTV Vector Index</div>
+                <div class="metric-value" id="m-idx-dishtv">—</div>
+                <div class="metric-hint"><code>storage/dishtv</code> · FAQ &amp; error codes</div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">TechChefz Vector Index</div>
+                <div class="metric-value" id="m-idx-techchefz">—</div>
+                <div class="metric-hint"><code>storage/techchefz</code> · Company PDF</div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">Anthropic API Key</div>
+                <div class="metric-value" id="m-api-key">—</div>
+                <div class="metric-hint" id="m-data-approved">Data approval: —</div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">LLM &amp; Embeddings</div>
+                <div class="metric-value mono-sm" id="m-llm">—</div>
+                <div class="metric-hint" id="m-embed">—</div>
+              </article>
+              <article class="metric-card">
+                <div class="metric-label">Arize Phoenix Tracing</div>
+                <div class="metric-value" id="m-phoenix">—</div>
+                <div class="metric-hint">OpenInference spans on port 6006</div>
+              </article>
+            </div>
+
+            <div class="two-col-grid">
+              <section class="panel-card">
+                <div class="card-heading-row">
+                  <h3 class="card-title">Usage &amp; Cost Budget</h3>
+                  <span class="badge badge-success" id="m-embed-cost">Embeddings: $0.00</span>
+                </div>
+                <div class="budget-stats">
+                  <div>
+                    <div class="budget-label">Estimated Anthropic Spend</div>
+                    <div class="budget-number" id="m-cost">$0.000000</div>
+                  </div>
+                  <div class="budget-right">
+                    <div class="budget-label">Test Budget Threshold</div>
+                    <div class="budget-number muted" id="m-budget">$0.10</div>
+                  </div>
+                </div>
+                <div class="progress-track" aria-label="Budget utilization">
+                  <div class="progress-fill" id="m-budget-bar" style="width: 0%"></div>
+                </div>
+                <p class="card-note" id="m-note">
+                  Configuration only. Live Claude connectivity is verified via CLI: <code>uv run python -m app.core.model_provider --check</code>
+                </p>
+              </section>
+
+              <section class="panel-card">
+                <h3 class="card-title">Developer Links</h3>
+                <div class="link-list">
+                  <a class="link-row" href="/docs" target="_blank" rel="noopener noreferrer">
+                    <div>
+                      <div class="link-row-title">Swagger UI</div>
+                      <div class="link-row-sub">Interactive OpenAPI explorer (/docs)</div>
+                    </div>
+                    <span class="arrow">↗</span>
+                  </a>
+                  <a class="link-row" href="/openapi.json" target="_blank" rel="noopener noreferrer">
+                    <div>
+                      <div class="link-row-title">OpenAPI Schema</div>
+                      <div class="link-row-sub">Exactly 3 endpoints: /health, /rag/retrieve, /chat</div>
+                    </div>
+                    <span class="arrow">↗</span>
+                  </a>
+                  <a class="link-row" href="http://localhost:6006" target="_blank" rel="noopener noreferrer">
+                    <div>
+                      <div class="link-row-title">Arize Phoenix Dashboard</div>
+                      <div class="link-row-sub">Inspect supervisor.route, LLM &amp; retrieval spans</div>
+                    </div>
+                    <span class="arrow">↗</span>
+                  </a>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel-card">
+              <details class="raw-details">
+                <summary>View raw <code>GET /health</code> JSON response</summary>
+                <pre id="health-raw" class="code-block">Loading…</pre>
+              </details>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

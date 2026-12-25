@@ -7,9 +7,10 @@ from contextlib import asynccontextmanager
 from uuid import NAMESPACE_URL, uuid5
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from pymongo.errors import PyMongoError
 
-from app.core.config import KNOWLEDGE_BASES, get_settings
+from app.core.config import BASE_DIR, KNOWLEDGE_BASES, get_settings
 from app.database.connection import Repository
 from app.ingestion.vector_store import (IndexIncompatibleError, IndexNotFoundError,
                                     incompatibilities, read_manifest)
@@ -140,6 +141,11 @@ def create_app(settings=None, repo=None, retriever=None, llm=None) -> FastAPI:
         except Exception as error:
             raise to_http_error(error) from error
         return ChatResponse(response=result["response"], source=result["source"])
+
+    # Serve the static frontend from / without adding OpenAPI endpoints.
+    frontend_dir = BASE_DIR / "frontend"
+    if frontend_dir.is_dir():
+        application.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
 
     return application
 
